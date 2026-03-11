@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChainTax — New Tax Return Filing</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Mono:wght@400;500;600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet"/>
+  <style>
+    :root{
+      --navy:#080c18;--navy-mid:#0d1422;--navy-card:#101828;--navy-card2:#131f30;
+      --navy-border:#1c2d45;--navy-border2:#243550;
+      --teal:#00c9a7;--teal-dim:rgba(0,201,167,.10);--teal-glow:rgba(0,201,167,.18);
+      --gold:#f5c842;--gold-dim:rgba(245,200,66,.12);
+      --red:#ff5370;--red-dim:rgba(255,83,112,.12);
+      --blue:#4f8ef7;--blue-dim:rgba(79,142,247,.10);
+      --green:#40c97a;--green-dim:rgba(64,201,122,.10);
+      --text:#dce6f5;--text-muted:#6e86a4;--text-dim:#304560;
+      --mono:'IBM Plex Mono',monospace;--serif:'DM Serif Display',serif;--sans:'DM Sans',sans-serif;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{background:var(--navy);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.6;min-height:100vh}
+    body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,201,167,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,201,167,.03) 1px,transparent 1px);background-size:44px 44px;pointer-events:none;z-index:0}
+
+    /* TOPBAR */
+    .topbar{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 36px;height:62px;background:rgba(8,12,24,.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--navy-border)}
+    .topbar-left{display:flex;align-items:center;gap:18px}
+    .logo-pill{display:flex;align-items:center;gap:9px;text-decoration:none}
+    .logo-box{width:32px;height:32px;border-radius:7px;background:var(--teal);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--navy)}
+    .logo-text{font-family:var(--serif);font-size:18px;color:var(--text)}
+    .logo-text span{color:var(--teal)}
+    .breadcrumb{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;color:var(--text-dim)}
+    .breadcrumb a{color:var(--text-dim);text-decoration:none}.breadcrumb a:hover{color:var(--teal)}
+    .breadcrumb .cur{color:var(--teal)}
+    .topbar-right{display:flex;align-items:center;gap:12px}
+    .sess{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11px;color:var(--text-muted)}
+    .sess-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 2s infinite}
+    @keyframes blink{0%,100%{opacity:1}50%{opacity:.4}}
+    .btn{padding:8px 18px;border-radius:7px;font-family:var(--sans);font-size:13px;cursor:pointer;transition:all .2s;border:none;font-weight:500}
+    .btn-ghost{background:transparent;border:1px solid var(--navy-border);color:var(--text-muted)}.btn-ghost:hover{border-color:var(--teal);color:var(--teal)}
+    .btn-teal{background:var(--teal);color:var(--navy)}.btn-teal:hover{background:#00ddb8;box-shadow:0 0 18px rgba(0,201,167,.3)}
+    .btn-admin{background:var(--gold-dim);border:1px solid rgba(245,200,66,.3);color:var(--gold)}.btn-admin:hover{background:rgba(245,200,66,.2)}
+
+    /* PROFILE DROPDOWN */
+    .profile-menu{position:relative}
+    .profile-btn{display:flex;align-items:center;gap:9px;padding:6px 12px 6px 6px;background:var(--navy-card);border:1px solid var(--navy-border);border-radius:9px;cursor:pointer;transition:all .2s;font-family:var(--sans);font-size:13px;color:var(--text-muted)}
+    .profile-btn:hover{border-color:var(--teal);color:var(--text)}
+    .profile-avatar{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--blue));display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:11px;color:var(--navy);font-weight:700;flex-shrink:0}
+    .profile-name{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .profile-chevron{font-size:10px;color:var(--text-dim);transition:transform .2s}
+    .profile-menu.open .profile-chevron{transform:rotate(180deg)}
+    .profile-dropdown{display:none;position:absolute;top:calc(100% + 8px);right:0;min-width:210px;background:var(--navy-card);border:1px solid var(--navy-border);border-radius:11px;box-shadow:0 16px 48px rgba(0,0,0,.5);overflow:hidden;animation:dropDown .18s ease;z-index:200}
+    .profile-menu.open .profile-dropdown{display:block}
+    @keyframes dropDown{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+    .pd-header{padding:14px 16px;border-bottom:1px solid var(--navy-border);background:var(--navy-mid)}
+    .pd-name{font-size:13px;font-weight:500;color:var(--text);margin-bottom:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .pd-email{font-family:var(--mono);font-size:10px;color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .pd-items{padding:6px}
+    .pd-item{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:7px;font-size:13px;color:var(--text-muted);cursor:pointer;transition:all .2s;text-decoration:none;border:none;background:none;width:100%;font-family:var(--sans)}
+    .pd-item:hover{background:var(--navy-mid);color:var(--text)}
+    .pd-item .pd-icon{font-size:14px;width:18px;text-align:center;flex-shrink:0}
+    .pd-div{height:1px;background:var(--navy-border);margin:4px 6px}
+    .pd-item.logout{color:var(--red)}.pd-item.logout:hover{background:var(--red-dim)}
+
+    /* LAYOUT */
+    .page-wrap{position:relative;z-index:1;display:grid;grid-template-columns:230px 1fr 290px;min-height:calc(100vh - 62px)}
+
+    /* SIDEBAR */
+    .sidebar{border-right:1px solid var(--navy-border);padding:24px 18px;position:sticky;top:62px;height:calc(100vh - 62px);overflow-y:auto}
+    .sb-title{font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:.14em;color:var(--text-dim);margin-bottom:12px;padding:0 8px}
+    .sb-nav{display:flex;flex-direction:column;gap:2px}
+    .nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:7px;cursor:pointer;transition:all .2s;font-size:13px;color:var(--text-muted);border:1px solid transparent}
+    .nav-item:hover{background:var(--navy-card);color:var(--text)}
+    .nav-item.active{background:var(--teal-dim);border-color:rgba(0,201,167,.2);color:var(--teal)}
+    .nav-item .icon{font-size:15px;width:18px;text-align:center}
+    .nav-item .lbl{flex:1}
+    .chk{width:16px;height:16px;border-radius:50%;background:var(--teal);display:flex;align-items:center;justify-content:center;font-size:9px;color:var(--navy);font-weight:600;flex-shrink:0}
+    .pnd{width:16px;height:16px;border-radius:50%;border:1.5px solid var(--navy-border);flex-shrink:0}
+    .sb-div{height:1px;background:var(--navy-border);margin:14px 0}
+    .prog-wrap{padding:0 8px;margin-top:16px}
+    .prog-lbl{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--text-dim);margin-bottom:6px}
+    .prog-bar{height:4px;background:var(--navy-border);border-radius:2px;overflow:hidden}
+    .prog-fill{height:100%;background:linear-gradient(90deg,var(--teal),var(--blue));border-radius:2px;transition:width .5s ease}
+
+    /* MAIN */
+    .main{padding:32px 36px;overflow-y:auto}
+    .sec-tag{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.13em;color:var(--teal);margin-bottom:6px;display:flex;align-items:center;gap:8px}
+    .sec-tag::before{content:'';display:block;width:14px;height:1px;background:var(--teal)}
+    .sec-h{font-family:var(--serif);font-size:24px;line-height:1.15}
+    .sec-sub{font-size:13px;color:var(--text-muted);font-weight:300;margin-top:3px}
+    .sec-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:22px}
+
+    /* CARDS */
+    .card{background:var(--navy-card);border:1px solid var(--navy-border);border-radius:14px;margin-bottom:18px;overflow:hidden}
+    .card-head{display:flex;align-items:center;justify-content:space-between;padding:14px 22px;border-bottom:1px solid var(--navy-border);background:var(--navy-mid)}
+    .card-title{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:500}
+    .c-icon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px}
+    .card-body{padding:22px}
+
+    /* FIELDS */
+    .grid{display:grid;gap:16px}
+    .g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr 1fr}.g4{grid-template-columns:1fr 1fr 1fr 1fr}
+    .span2{grid-column:span 2}.span3{grid-column:span 3}
+    .field{display:flex;flex-direction:column;gap:6px}
+    .f-label{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--text-dim)}
+    .f-label .req{color:var(--red);margin-left:2px}
+    .f-hint{font-family:var(--mono);font-size:10px;color:var(--text-dim)}
+    .f-inp{width:100%;background:var(--navy);border:1px solid var(--navy-border);border-radius:8px;padding:10px 13px;color:var(--text);font-family:var(--sans);font-size:14px;outline:none;transition:border-color .2s,box-shadow .2s}
+    .f-inp:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,201,167,.08)}
+    .f-inp::placeholder{color:var(--text-dim)}
+    .f-inp:disabled{opacity:.5;cursor:not-allowed}
+    .f-inp.computed{color:var(--teal);font-family:var(--mono);font-weight:600}
+    .f-inp.gold{border-color:rgba(245,200,66,.3);color:var(--gold);font-family:var(--mono);font-weight:600}
+    .f-inp.red2{border-color:rgba(255,83,112,.3);color:var(--red);font-family:var(--mono);font-weight:600}
+    .f-inp.green2{border-color:rgba(64,201,122,.3);color:var(--green);font-family:var(--mono);font-weight:600}
+    select.f-inp{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='11' height='11' viewBox='0 0 11 11'%3E%3Cpath fill='%23304560' d='M5.5 7L1 2h9z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:32px}
+    .pfx-wrap{position:relative}
+    .pfx{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-family:var(--mono);font-size:13px;color:var(--text-muted);pointer-events:none}
+    .pfx-wrap .f-inp{padding-left:26px}
+
+    /* INCOME ROWS */
+    .inc-row{display:grid;grid-template-columns:1fr 2fr 1fr auto;gap:12px;align-items:end;margin-bottom:12px}
+    .rm-btn{width:34px;height:38px;border-radius:7px;background:var(--red-dim);border:1px solid rgba(255,83,112,.2);color:var(--red);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}
+    .rm-btn:hover{background:rgba(255,83,112,.25)}
+    .add-btn{display:flex;align-items:center;gap:8px;width:100%;padding:10px 14px;background:transparent;border:1px dashed var(--navy-border2);border-radius:8px;color:var(--text-dim);font-family:var(--sans);font-size:13px;cursor:pointer;transition:all .2s;margin-top:6px}
+    .add-btn:hover{border-color:var(--teal);color:var(--teal)}
+
+    /* TAX ROWS */
+    .tx-row{display:flex;align-items:center;padding:11px 15px;border-radius:8px;background:var(--navy);border:1px solid var(--navy-border);gap:12px;margin-bottom:7px}
+    .tx-lbl{flex:1;font-size:13px;color:var(--text-muted);font-weight:300}
+    .tx-rate{font-family:var(--mono);font-size:11px;color:var(--text-dim);min-width:42px;text-align:center}
+    .tx-amt{font-family:var(--mono);font-size:14px;font-weight:600;min-width:110px;text-align:right}
+    .tx-row.sub{background:rgba(79,142,247,.05);border-color:rgba(79,142,247,.15)}
+    .tx-row.ttl{background:rgba(0,201,167,.07);border-color:rgba(0,201,167,.25)}
+    .tx-row.ttl .tx-lbl{font-weight:500;color:var(--text);font-size:14px}
+    .tx-row.ttl .tx-amt{color:var(--teal);font-size:16px}
+    .tx-row.cred{background:var(--green-dim);border-color:rgba(64,201,122,.2)}
+    .tx-row.cred .tx-amt{color:var(--green)}
+    .tx-row.due{background:rgba(245,200,66,.06);border-color:rgba(245,200,66,.22)}
+    .tx-row.due .tx-amt{color:var(--gold);font-size:17px}
+    .tx-row.due .tx-lbl{font-size:15px;font-weight:500;color:var(--text)}
+
+    /* DED TABLE */
+    .ded-tbl{width:100%;border-collapse:collapse}
+    .ded-tbl th{font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:var(--text-dim);padding:8px 12px;border-bottom:1px solid var(--navy-border);text-align:left;font-weight:400}
+    .ded-tbl td{padding:10px 12px;border-bottom:1px solid rgba(28,45,69,.5);font-size:13px}
+    .ded-tbl tr:last-child td{border-bottom:none}
+    .td-sec{font-family:var(--mono);font-size:11px;color:var(--teal)}
+    .td-lim{font-family:var(--mono);font-size:11px;color:var(--text-dim)}
+    .badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:100px;font-family:var(--mono);font-size:10px;font-weight:500}
+    .b-green{background:var(--green-dim);color:var(--green);border:1px solid rgba(64,201,122,.2)}
+    .b-gold{background:var(--gold-dim);color:var(--gold);border:1px solid rgba(245,200,66,.2)}
+    .b-blue{background:var(--blue-dim);color:var(--blue);border:1px solid rgba(79,142,247,.2)}
+
+    /* RIGHT PANEL */
+    .rpanel{border-left:1px solid var(--navy-border);padding:24px 18px;position:sticky;top:62px;height:calc(100vh - 62px);overflow-y:auto;display:flex;flex-direction:column;gap:16px}
+    .rblock{background:var(--navy-card);border:1px solid var(--navy-border);border-radius:12px;overflow:hidden}
+    .rblock-head{padding:11px 15px;border-bottom:1px solid var(--navy-border);font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--text-dim);display:flex;align-items:center;justify-content:space-between}
+    .rblock-body{padding:14px}
+    .s-line{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid rgba(28,45,69,.5);font-size:13px}
+    .s-line:last-child{border-bottom:none}
+    .s-lbl{color:var(--text-muted);font-weight:300}
+    .s-val{font-family:var(--mono);font-size:12px;font-weight:500}
+    .s-line.ttl{padding-top:12px;margin-top:4px;border-top:1px solid var(--navy-border2);border-bottom:none}
+    .s-line.ttl .s-lbl{color:var(--text);font-weight:500;font-size:14px}
+    .s-line.ttl .s-val{color:var(--teal);font-size:15px}
+    .slab-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(28,45,69,.4)}
+    .slab-row:last-child{border-bottom:none}
+    .slab-rng{font-family:var(--mono);font-size:10px;color:var(--text-dim);flex:1}
+    .slab-rate{font-family:var(--mono);font-size:11px;color:var(--text-muted);min-width:26px;text-align:right}
+    .sbar-wrap{flex:1;height:4px;background:var(--navy-border);border-radius:2px;overflow:hidden}
+    .sbar{height:100%;border-radius:2px}
+    .chain-line{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--text-muted);font-weight:300;margin-bottom:9px}
+    .chain-line:last-child{margin-bottom:0}
+    .chain-line .cval{font-family:var(--mono);font-size:11px;color:var(--text);margin-left:auto}
+    .act-strip{display:flex;flex-direction:column;gap:8px}
+    .act-btn{width:100%;padding:11px 16px;border-radius:8px;font-family:var(--sans);font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;border:none;display:flex;align-items:center;justify-content:center;gap:8px}
+    .act-prim{background:var(--teal);color:var(--navy)}.act-prim:hover{background:#00ddb8;box-shadow:0 0 20px rgba(0,201,167,.3)}
+    .act-sec{background:transparent;border:1px solid var(--navy-border2);color:var(--text-muted)}.act-sec:hover{border-color:var(--teal);color:var(--teal)}
+
+    /* OVERLAYS */
+    .overlay{display:none;position:fixed;inset:0;background:rgba(8,12,24,.88);backdrop-filter:blur(10px);z-index:300;align-items:center;justify-content:center}
+    .overlay.show{display:flex}
+    .ov-card{background:var(--navy-card);border:1px solid var(--navy-border);border-radius:18px;max-width:520px;width:92%;animation:fadeUp .35s ease;overflow:hidden}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+    .ov-head{background:var(--navy-mid);padding:22px 28px;border-bottom:1px solid var(--navy-border);display:flex;align-items:center;gap:14px}
+    .ov-icon{font-size:30px}
+    .ov-title{font-family:var(--serif);font-size:21px}
+    .ov-sub{font-size:13px;color:var(--text-muted);font-weight:300}
+    .ov-body{padding:22px 28px}
+    .ov-foot{padding:16px 28px;border-top:1px solid var(--navy-border);display:flex;gap:12px}
+    .ov-foot button{flex:1}
+    .hash-box{margin-top:14px;padding:14px;background:var(--navy);border:1px solid rgba(0,201,167,.2);border-radius:8px}
+    .hash-lbl{font-family:var(--mono);font-size:9px;color:var(--text-dim);margin-bottom:5px;text-transform:uppercase;letter-spacing:.1em}
+    .hash-val{font-family:var(--mono);font-size:11px;color:var(--teal);word-break:break-all}
+
+    /* TOAST */
+    .toast{position:fixed;bottom:24px;right:24px;background:var(--navy-card);border:1px solid var(--navy-border);border-radius:10px;padding:13px 18px;display:flex;align-items:center;gap:10px;font-size:13px;z-index:500;box-shadow:0 8px 32px rgba(0,0,0,.5);animation:fadeUp .3s ease;max-width:340px}
+    .toast.hide{display:none}
+
+    /* RESPONSIVE */
+    @media(max-width:1100px){.page-wrap{grid-template-columns:1fr}.sidebar,.rpanel{display:none}.main{padding:20px}}
+    @media(max-width:680px){.g2,.g3,.g4{grid-template-columns:1fr}.span2,.span3{grid-column:span 1}.inc-row{grid-template-columns:1fr}.topbar{padding:0 14px}.breadcrumb{display:none}}
+  </style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="topbar-left">
+    <a class="logo-pill" href="blockchain-tax-system.html">
+      <div class="logo-box">CT</div>
+      <span class="logo-text">Chain<span>Tax</span></span>
+    </a>
+    <div class="breadcrumb">
+      <a href="blockchain-tax-system.html">Home</a>
+      <span>/</span>
+      <span>Returns</span>
+      <span>/</span>
+      <span class="cur">New Filing</span>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="sess"><div class="sess-dot"></div>Secure Session</div>
+    <button class="btn btn-ghost" onclick="saveDraft()">💾 Save Draft</button>
+    <button class="btn btn-teal" onclick="openConfirm()">Submit to Chain →</button>
+
+    <!-- PROFILE DROPDOWN -->
+    <div class="profile-menu" id="profileMenu">
+      <button class="profile-btn" onclick="toggleProfile(event)">
+        <div class="profile-avatar" id="topbar-avatar">?</div>
+        <span class="profile-name" id="topbar-name">Account</span>
+        <span class="profile-chevron">▼</span>
+      </button>
+      <div class="profile-dropdown">
+        <div class="pd-header">
+          <div class="pd-name" id="pd-name">—</div>
+          <div class="pd-email" id="pd-email">—</div>
+        </div>
+        <div class="pd-items">
+          <a class="pd-item" href="profile.html">
+            <span class="pd-icon">👤</span> My Profile
+          </a>
+          <a class="pd-item" href="new-tax-return.html">
+            <span class="pd-icon">📄</span> New Filing
+          </a>
+          <div class="pd-div"></div>
+          <button class="pd-item logout" onclick="logout()">
+            <span class="pd-icon">🚪</span> Logout
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- PAGE -->
+<div class="page-wrap">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sb-title">Sections</div>
+    <div class="sb-nav" id="sbNav">
+      <div class="nav-item active" onclick="goSec('s-personal',0)"><span class="icon">👤</span><span class="lbl">Personal Info</span><span class="chk">✓</span></div>
+      <div class="nav-item" onclick="goSec('s-income',1)"><span class="icon">💼</span><span class="lbl">Income Sources</span><span class="pnd"></span></div>
+      <div class="nav-item" onclick="goSec('s-ded',2)"><span class="icon">📉</span><span class="lbl">Deductions</span><span class="pnd"></span></div>
+      <div class="nav-item" onclick="goSec('s-tax',3)"><span class="icon">🧮</span><span class="lbl">Tax Computation</span><span class="pnd"></span></div>
+      <div class="nav-item" onclick="goSec('s-paid',4)"><span class="icon">💳</span><span class="lbl">Tax Paid / TDS</span><span class="pnd"></span></div>
+      <div class="nav-item" onclick="goSec('s-verify',5)"><span class="icon">✅</span><span class="lbl">Verification</span><span class="pnd"></span></div>
+    </div>
+    <div class="sb-div"></div>
+    <div class="prog-wrap">
+      <div class="prog-lbl"><span>Completion</span><span id="pctLbl">17%</span></div>
+      <div class="prog-bar"><div class="prog-fill" id="progFill" style="width:17%"></div></div>
+    </div>
+    <div class="sb-div"></div>
+    <div class="sb-title">Filing Info</div>
+    <div style="padding:0 8px;display:flex;flex-direction:column;gap:7px;">
+      <div style="font-family:var(--mono);font-size:10px;color:var(--teal)">AY 2025–26</div>
+      <div style="font-family:var(--mono);font-size:10px;color:var(--text-dim)">Deadline: Jul 31, 2026</div>
+      <div style="font-family:var(--mono);font-size:10px;color:var(--text-dim)">Storage: Browser localStorage</div>
+      <div style="font-family:var(--mono);font-size:10px;color:var(--text-dim)" id="sbBlock">Next Block: #4,891,205</div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- STEP 1: PERSONAL -->
+    <div id="s-personal" style="scroll-margin-top:80px">
+      <div class="sec-head">
+        <div><div class="sec-tag">Step 01</div><div class="sec-h">Personal Information</div><div class="sec-sub">Taxpayer identity & contact details</div></div>
+        <span class="badge b-green">✓ eKYC Verified</span>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-title"><div class="c-icon" style="background:var(--teal-dim)">👤</div>Taxpayer Identity</div></div>
+        <div class="card-body">
+          <div class="grid g3">
+            <div class="field"><label class="f-label">First Name <span class="req">*</span></label><input class="f-inp" id="firstName" type="text" placeholder="Arjun" oninput="calcProg()"/></div>
+            <div class="field"><label class="f-label">Middle Name</label><input class="f-inp" id="middleName" type="text" placeholder="—"/></div>
+            <div class="field"><label class="f-label">Last Name <span class="req">*</span></label><input class="f-inp" id="lastName" type="text" placeholder="Sharma" oninput="calcProg()"/></div>
+            <div class="field"><label class="f-label">PAN / TIN <span class="req">*</span></label><input class="f-inp" id="pan" type="text" placeholder="ABCDE1234F" oninput="calcProg()"/><span class="f-hint">10-character PAN</span></div>
+            <div class="field"><label class="f-label">Aadhaar</label><input class="f-inp" id="aadhaar" type="text" placeholder="XXXX XXXX XXXX"/></div>
+            <div class="field"><label class="f-label">Date of Birth</label><input class="f-inp" id="dob" type="date"/></div>
+            <div class="field"><label class="f-label">Gender</label><select class="f-inp" id="gender"><option>Male</option><option>Female</option><option>Other</option></select></div>
+            <div class="field"><label class="f-label">Residential Status</label><select class="f-inp" id="resStatus"><option>Resident</option><option>Non-Resident</option><option>RNOR</option></select></div>
+            <div class="field"><label class="f-label">ITR Type <span class="req">*</span></label><select class="f-inp" id="itrType"><option>ITR-1 (Sahaj)</option><option>ITR-2</option><option>ITR-3</option><option>ITR-4 (Sugam)</option></select></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-title"><div class="c-icon" style="background:var(--blue-dim)">📬</div>Contact & Bank Details</div></div>
+        <div class="card-body">
+          <div class="grid g2">
+            <div class="field"><label class="f-label">Email <span class="req">*</span></label><input class="f-inp" id="email" type="email" placeholder="name@example.com" oninput="calcProg()"/></div>
+            <div class="field"><label class="f-label">Mobile <span class="req">*</span></label><input class="f-inp" id="mobile" type="tel" placeholder="+91 98765 43210" oninput="calcProg()"/></div>
+            <div class="field span2"><label class="f-label">Address</label><input class="f-inp" id="address" type="text" placeholder="Street, City, State – PIN"/></div>
+            <div class="field"><label class="f-label">Bank IFSC</label><input class="f-inp" id="ifsc" type="text" placeholder="SBIN0001234"/></div>
+            <div class="field"><label class="f-label">Account Number</label><input class="f-inp" id="bankAcc" type="text" placeholder="For refund credit"/></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 2: INCOME -->
+    <div id="s-income" style="scroll-margin-top:80px;margin-top:36px">
+      <div class="sec-head">
+        <div><div class="sec-tag">Step 02</div><div class="sec-h">Income Sources</div><div class="sec-sub">All heads of income for AY 2025–26</div></div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-title"><div class="c-icon" style="background:var(--blue-dim)">💼</div>Salary Income</div><span class="badge b-blue">Schedule S</span></div>
+        <div class="card-body">
+          <div class="grid g2">
+            <div class="field"><label class="f-label">Employer Name</label><input class="f-inp" id="employerName" type="text" placeholder="TechCorp India Pvt. Ltd."/></div>
+            <div class="field"><label class="f-label">Employer TAN</label><input class="f-inp" id="employerTAN" type="text" placeholder="BLRT04321C"/></div>
+            <div class="field"><label class="f-label">Gross Salary <span class="req">*</span></label><div class="pfx-wrap"><span class="pfx">₹</span><input class="f-inp" id="grossSalary" type="number" placeholder="0" value="0" oninput="compute()"/></div></div>
+            <div class="field"><label class="f-label">HRA Received</label><div class="pfx-wrap"><span class="pfx">₹</span><input class="f-inp" id="hra" type="number" placeholder="0" value="0" oninput="compute()"/></div></div>
+            <div class="field"><label class="f-label">Leave Travel Allowance</label><div class="pfx-wrap"><span class="pfx">₹</span><input class="f-inp" id="lta" type="number" placeholder="0" value="0" oninput="compute()"/></div></div>
+            <div class="field"><label class="f-label">Standard Deduction (Auto)</label><div class="pfx-wrap"><span class="pfx">₹</span><input class="f-inp computed" id="stdDed" type="number" value="50000" disabled/></div><span class="f-hint">Fixed ₹50,000 u/s 16(ia)</span></div>
+            <div class="field"><label class="f-label">Net Taxable Salary</label><div class="pfx-wrap"><span class="pfx">₹</span><input class="f-inp computed" id="netSalary" type="number" disabled/></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-title"><div class="c-icon" style="background:var(--gold-dim)">📈</div>Other Income Sources</div><span class="badge b-gold">Schedule OS / CG</span></div>
+        <div class="card-body">
+          <div id="otherRows"></div>
+          <button class="add-btn" onclick="addRow()">＋ Add Income Source</button>
+          <div class="grid g2" style="margin-top:18px">
+            <div class="field"><label class="f-label">Total Other Income</label><div class="pfx-wrap"><span class="pfx">₹</span><input class="f-inp computed" id="totalOther" type="number" disabled/></div></div>
+            <div class="field"><label class="f-label">Gross Total Income</label><div class="pfx-wrap"><span class="pfx">₹</span><input class="f-inp gold" id="gti" type="number" disabled/></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 3: DEDUCTIONS -->
+    <div id="s-ded" style="scroll-margin-top:80px;margin-top:36px">
+      <div class="sec-head">
+        <div><div class="sec-tag">Step 03</div><div class="sec-h">Deductions & Exemptions</div><div class="sec-sub">Chapter VI-A deductions</div></div>
+        <select class="f-inp" id="regime" style="width:auto;padding:8px 28px 8px 12px;font-size:13px" onchange="compute()">
+          <option value="new">New Tax Regime (2025–26)</option>
+          <option value="old">Old Tax Regime</option>
+        </select>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-title"><div class="c-icon" style="background:var(--green-dim)">📉</div>Chapter VI-A</div><span id="regimeBadge" class="badge b-blue">New Regime</span></div>
+        <div class="card-body">
+          <table class="ded-tbl">
+            <thead><tr><th>Section</th><th>Nature</th><th>Limit</th><th>Amount (₹)</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td class="td-sec">80C</td><td>PPF, ELSS, LIC, Home Loan Principal</td><td class="td-lim">₹1,50,000</td><td><div class="pfx-wrap" style="max-width:130px"><span class="pfx">₹</span><input class="f-inp" id="d80c" type="number" value="0" oninput="compute()" style="padding:7px 10px 7px 25px;font-size:13px"/></div></td><td><span id="s80c" class="badge b-gold">—</span></td></tr>
+              <tr><td class="td-sec">80CCD(1B)</td><td>NPS Additional Contribution</td><td class="td-lim">₹50,000</td><td><div class="pfx-wrap" style="max-width:130px"><span class="pfx">₹</span><input class="f-inp" id="d80ccd" type="number" value="0" oninput="compute()" style="padding:7px 10px 7px 25px;font-size:13px"/></div></td><td><span id="s80ccd" class="badge b-gold">—</span></td></tr>
+              <tr><td class="td-sec">80D</td><td>Medical Insurance Premium</td><td class="td-lim">₹25,000</td><td><div class="pfx-wrap" style="max-width:130px"><span class="pfx">₹</span><input class="f-inp" id="d80d" type="number" value="0" oninput="compute()" style="padding:7px 10px 7px 25px;font-size:13px"/></div></td><td><span id="s80d" class="badge b-gold">—</span></td></tr>
+              <tr><td class="td-sec">80TTA</td><td>Savings A/C Interest Exemption</td><td class="td-lim">₹10,000</td><td><div class="pfx-wrap" style="max-width:130px"><span class="pfx">₹</span><input class="f-inp" id="d80tta" type="number" value="0" oninput="compute()" style="padding:7px 10px 7px 25px;font-size:13px"/></div></td><td><span id="s80tta" class="badge b-gold">—</span></td></tr>
+              <tr><td class="td-sec">80G</td><td>Donations to Charitable Institutions</td><td class="td-lim">100%/50%</td><td><div class="pfx-wrap" style="max-width:130px"><span class="pfx">₹</span><input class="f-inp" id="d80g" type="number" value="0" oninput="compute()" style="padding:7px 10px 7px 25px;font-size:13px"/></div></td><td><span class="badge b-blue">Entered</span></td></tr>
+            </tbody>
+          </table>
+          <div class="grid g2" style="margin-top:18px">
+            <div class="field"><label class="f-label">Total Deductions</label><div class="pfx-wrap"><span class="pfx">₹</span><input class="f-inp computed" id="totalDed" type="number" disabled/></div></div>
+            <div class="field"><label class="f-label">Net Taxable Income</label><div class="pfx-wrap"><span class="pfx">₹</span><input class="f-inp gold" id="nti" type="number" disabled/></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 4: TAX -->
+    <div id="s-tax" style="scroll-margin-top:80px;margin-top:36px">
+      <div class="sec-head"><div><div class="sec-tag">Step 04</div><div class="sec-h">Tax Computation</div><div class="sec-sub">Slab-wise detailed breakdown</div></div></div>
+      <div class="card">
+        <div class="card-head"><div class="card-title"><div class="c-icon" style="background:var(--teal-dim)">🧮</div>Tax Calculation</div></div>
+        <div class="card-body">
+          <div id="slabRows"></div>
+          <div style="margin-top:14px">
+            <div class="tx-row sub"><span class="tx-lbl">Tax on Total Income</span><span class="tx-rate"></span><span class="tx-amt" id="r-rawTax">₹0</span></div>
+            <div class="tx-row"><span class="tx-lbl">Surcharge</span><span class="tx-rate" id="r-surRate">0%</span><span class="tx-amt" id="r-sur">₹0</span></div>
+            <div class="tx-row"><span class="tx-lbl">Health & Education Cess</span><span class="tx-rate">4%</span><span class="tx-amt" id="r-cess">₹0</span></div>
+            <div class="tx-row ttl"><span class="tx-lbl">Total Tax Liability</span><span class="tx-rate"></span><span class="tx-amt" id="r-ttl">₹0</span></div>
+          </div>
+          <div class="grid g3" style="margin-top:20px">
+            <div class="field"><label class="f-label">Tax on Income</label><div class="pfx-wrap"><span class="pfx">₹</span><input class="f-inp gold" id="taxOnInc" type="number" disabled/></div></div>
+            <div class="field"><label class="f-label">Cess (4%)</label><div class="pfx-wrap"><span class="pfx">₹</span><input class="f-inp computed" id="cessAmt" type="number" disabled/></div></div>
+            <div class="field"><label class="f-label">Total Tax Liability</label><div class="pfx-wrap"><span class="pfx">₹</span><input class="f-inp red2" id="totalTaxLiability" type="number" disabled/></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 5: TAX PAID -->
+    <div id="s-paid" style="scroll-margin-top:80px;margin-top:36px">
+      <div class="sec-head"><div><div class="sec-tag">Step 05</div><div class="sec-h">Tax Paid / TDS Credit</div><div class="sec-sub">Taxes already deducted or paid</div></div></div>
+      <div class="card">
+        <div class="card-head"><div class="card-title"><div class="c-icon" style="background:var(--green-dim)">💳</div>TDS, Advance Tax & Self-Assessment</div></div>
+        <div class="card-body">
+          <div class="grid g2">
+            <div class="field"><label class="f-label">TDS by Employer (Form 16) <span class="req">*</span></label><div class="pfx-wrap"><span class="pfx">₹</span><input class="f-inp" id="tdsEmployer" type="number" value="0" oninput="compute()"/></div></div>
+            <div class="field"><label class="f-label">TDS on Other Income (26AS)</label><div class="pfx-wrap"><span class="pfx">₹</span><input class="f-inp" id="tdsOther" type="number" value="0" oninput="compute()"/></div></div>
+            <div class="field"><label class="f-label">Advance Tax Paid</label><div class="pfx-wrap"><span class="pfx">₹</span><input class="f-inp" id="advTax" type="number" value="0" oninput="compute()"/></div></div>
+            <div class="field"><label class="f-label">Self-Assessment Tax</label><div class="pfx-wrap"><span class="pfx">₹</span><input class="f-inp" id="satTax" type="number" value="0" oninput="compute()"/></div></div>
+            <div class="field"><label class="f-label">Total Tax Paid</label><div class="pfx-wrap"><span class="pfx">₹</span><input class="f-inp green2" id="totalPaid" type="number" disabled/></div></div>
+          </div>
+          <div style="margin-top:20px">
+            <div class="tx-row cred"><span class="tx-lbl">Total Tax Already Paid</span><span class="tx-rate"></span><span class="tx-amt" id="r-paid">₹0</span></div>
+            <div class="tx-row due"><span class="tx-lbl" id="r-duelbl">Tax Payable</span><span class="tx-rate"></span><span class="tx-amt" id="r-due">₹0</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STEP 6: VERIFY -->
+    <div id="s-verify" style="scroll-margin-top:80px;margin-top:36px;margin-bottom:40px">
+      <div class="sec-head"><div><div class="sec-tag">Step 06</div><div class="sec-h">Declaration & Verification</div><div class="sec-sub">Consent to blockchain recording</div></div></div>
+      <div class="card">
+        <div class="card-head"><div class="card-title"><div class="c-icon" style="background:var(--teal-dim)">✅</div>Verification</div></div>
+        <div class="card-body">
+          <div class="grid g2">
+            <div class="field"><label class="f-label">Verification Mode</label><select class="f-inp" id="verifyMode"><option>e-Verify via Aadhaar OTP</option><option>e-Verify via Net Banking</option><option>Digital Signature</option></select></div>
+            <div class="field"><label class="f-label">Filed By</label><select class="f-inp" id="filedBy"><option>Self</option><option>Authorized Representative</option><option>CA / Tax Consultant</option></select></div>
+            <div class="field span2"><label class="f-label">Place of Signing</label><input class="f-inp" id="signPlace" type="text" placeholder="City, State"/></div>
+          </div>
+          <div style="margin-top:18px;padding:16px;background:rgba(0,201,167,.05);border:1px solid rgba(0,201,167,.15);border-radius:8px">
+            <label style="display:flex;gap:12px;align-items:flex-start;cursor:pointer">
+              <input type="checkbox" id="declCheck" onchange="calcProg()" style="margin-top:3px;accent-color:var(--teal);width:15px;height:15px;flex-shrink:0"/>
+              <span style="font-size:13px;color:var(--text-muted);font-weight:300;line-height:1.7">I hereby declare that all information in this return is true and correct. I consent to permanent blockchain recording. I understand this is immutable once submitted and false information attracts penalties under the Income Tax Act, 1961.</span>
+            </label>
+          </div>
+          <div style="display:flex;gap:12px;margin-top:18px;flex-wrap:wrap">
+            <button class="act-btn act-sec" style="flex:0;white-space:nowrap" onclick="saveDraft()">💾 Save Draft</button>
+            <button class="act-btn act-prim" style="flex:1" onclick="openConfirm()">🔗 Submit & Record on Blockchain →</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- RIGHT PANEL -->
+  <aside class="rpanel">
+    <div class="rblock">
+      <div class="rblock-head">Live Summary <span id="updLbl" style="color:var(--teal);font-size:9px">—</span></div>
+      <div class="rblock-body">
+        <div class="s-line"><span class="s-lbl">Gross Salary</span><span class="s-val" id="p-gs">₹0</span></div>
+        <div class="s-line"><span class="s-lbl">Other Income</span><span class="s-val" id="p-oi">₹0</span></div>
+        <div class="s-line"><span class="s-lbl">Gross Total Income</span><span class="s-val" id="p-gti" style="color:var(--gold)">—</span></div>
+        <div class="s-line"><span class="s-lbl">Less: Deductions</span><span class="s-val" id="p-ded" style="color:var(--green)">—</span></div>
+        <div class="s-line ttl"><span class="s-lbl">Net Taxable Income</span><span class="s-val" id="p-nti">—</span></div>
+      </div>
+    </div>
+    <div class="rblock">
+      <div class="rblock-head">Tax Breakdown</div>
+      <div class="rblock-body">
+        <div class="s-line"><span class="s-lbl">Tax on Income</span><span class="s-val" id="p-tax" style="color:var(--red)">—</span></div>
+        <div class="s-line"><span class="s-lbl">Cess (4%)</span><span class="s-val" id="p-cess">—</span></div>
+        <div class="s-line"><span class="s-lbl">Total Liability</span><span class="s-val" id="p-ttl" style="color:var(--red)">—</span></div>
+        <div class="s-line"><span class="s-lbl">Total Paid</span><span class="s-val" id="p-paid" style="color:var(--green)">—</span></div>
+        <div class="s-line ttl"><span class="s-lbl" id="p-duelbl">Balance Due</span><span class="s-val" id="p-due" style="color:var(--gold)">—</span></div>
+      </div>
+    </div>
+    <div class="rblock">
+      <div class="rblock-head">Slab Distribution</div>
+      <div class="rblock-body" id="slabViz"></div>
+    </div>
+    <div class="rblock">
+      <div class="rblock-head">Blockchain Network</div>
+      <div class="rblock-body">
+        <div class="chain-line"><span>🟢</span>Network<span class="cval">Operational</span></div>
+        <div class="chain-line"><span>🔗</span>Next Block<span class="cval" id="blkNum">#4,891,205</span></div>
+        <div class="chain-line"><span>🌐</span>Nodes<span class="cval">2,847</span></div>
+        <div class="chain-line"><span>🔒</span>Encryption<span class="cval">AES-256</span></div>
+      </div>
+    </div>
+    <div class="act-strip">
+      <button class="act-btn act-prim" onclick="openConfirm()">🔗 Submit to Blockchain</button>
+      <button class="act-btn act-sec" onclick="saveDraft()">💾 Save Draft</button>
+    </div>
+  </aside>
+</div>
+
+<!-- CONFIRM OVERLAY -->
+<div class="overlay" id="ovConfirm">
+  <div class="ov-card">
+    <div class="ov-head"><div class="ov-icon">🔗</div><div><div class="ov-title">Confirm Submission</div><div class="ov-sub">This will be permanently recorded on the blockchain.</div></div></div>
+    <div class="ov-body">
+      <div class="s-line"><span class="s-lbl">Taxpayer</span><span class="s-val" id="c-name">—</span></div>
+      <div class="s-line"><span class="s-lbl">PAN</span><span class="s-val" id="c-pan">—</span></div>
+      <div class="s-line"><span class="s-lbl">Assessment Year</span><span class="s-val">2025–26</span></div>
+      <div class="s-line"><span class="s-lbl">Net Taxable Income</span><span class="s-val" id="c-nti">—</span></div>
+      <div class="s-line"><span class="s-lbl">Total Tax Liability</span><span class="s-val" id="c-tax" style="color:var(--red)">—</span></div>
+      <div class="s-line ttl"><span class="s-lbl" id="c-duelbl">Balance Due</span><span class="s-val" id="c-due" style="color:var(--gold)">—</span></div>
+      <div class="hash-box"><div class="hash-lbl">Pending Block Hash</div><div class="hash-val" id="c-hash">Generating…</div></div>
+    </div>
+    <div class="ov-foot"><button class="act-btn act-sec" onclick="closeOv('ovConfirm')">← Cancel</button><button class="act-btn act-prim" onclick="submitReturn()">Confirm & Record →</button></div>
+  </div>
+</div>
+
+<!-- SUCCESS OVERLAY -->
+<div class="overlay" id="ovSuccess">
+  <div class="ov-card">
+    <div class="ov-head" style="background:rgba(0,201,167,.07);border-color:rgba(0,201,167,.2)"><div class="ov-icon">✅</div><div><div class="ov-title">Recorded on Blockchain!</div><div class="ov-sub">Your filing is permanently stored and immutable.</div></div></div>
+    <div class="ov-body">
+      <div class="s-line"><span class="s-lbl">Block Number</span><span class="s-val" id="s-blk" style="color:var(--teal)">—</span></div>
+      <div class="s-line"><span class="s-lbl">Certificate ID</span><span class="s-val" id="s-cert" style="color:var(--teal)">—</span></div>
+      <div class="s-line"><span class="s-lbl">Filed At</span><span class="s-val" id="s-time">—</span></div>
+      <div class="hash-box"><div class="hash-lbl">Confirmed Hash</div><div class="hash-val" id="s-hash">—</div></div>
+      <div style="margin-top:14px;padding:12px;background:var(--teal-dim);border:1px solid rgba(0,201,167,.2);border-radius:8px;font-size:13px;color:var(--teal);text-align:center">🎉 Your data is now visible in the Admin Panel.</div>
+    </div>
+    <div class="ov-foot">
+      <a href="profile.html" style="flex:1;text-decoration:none"><button class="act-btn act-sec" style="width:100%">👤 View My Profile</button></a>
+      <button class="act-btn act-prim" style="flex:1" onclick="window.location.href='admin.html'">🛡 Go to Admin Panel →</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast hide" id="toast"><span id="t-icon">💾</span><span id="t-msg">Draft saved.</span></div>
+
+<script>
+  const SESSION_KEY = 'ct_session';
+
+  function getSession() {
+    try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch { return null; }
+  }
+
+  function logout() {
+    localStorage.removeItem(SESSION_KEY);
+    window.location.href = 'login.html';
+  }
+
+  // ── PROFILE DROPDOWN ──
+  function toggleProfile(e) {
+    e.stopPropagation();
+    document.getElementById('profileMenu').classList.toggle('open');
+  }
+
+  // Close dropdown when clicking outside
+  document.addEventListener('click', () => {
+    document.getElementById('profileMenu').classList.remove('open');
+  });
+
+  // ── POPULATE TOPBAR WITH SESSION INFO ──
+  function loadTopbar() {
+    const session = getSession();
+    if (!session) { window.location.href = 'login.html'; return; }
+
+    const name = session.firstName
+      ? `${session.firstName} ${session.lastName || ''}`.trim()
+      : (session.name || session.email || 'Account');
+
+    const initials = name !== session.email
+      ? name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase()
+      : name[0].toUpperCase();
+
+    document.getElementById('topbar-avatar').textContent = initials;
+    document.getElementById('topbar-name').textContent = name;
+    document.getElementById('pd-name').textContent = name;
+    document.getElementById('pd-email').textContent = session.email || '—';
+
+    // Pre-fill form fields from session
+    if (session.firstName) {
+      const fnEl = document.getElementById('firstName');
+      const lnEl = document.getElementById('lastName');
+      const emEl = document.getElementById('email');
+      const moEl = document.getElementById('mobile');
+      const panEl = document.getElementById('pan');
+      if (fnEl && !fnEl.value) fnEl.value = session.firstName;
+      if (lnEl && !lnEl.value) lnEl.value = session.lastName || '';
+      if (emEl && !emEl.value) emEl.value = session.email || '';
+      if (moEl && !moEl.value) moEl.value = session.mobile || '';
+      if (panEl && !panEl.value) panEl.value = session.pan || '';
+      calcProg();
+    }
+  }
+
+  /* ── STORE ── */
+  const Store={KEY:'chaintax_returns',getAll(){try{return JSON.parse(localStorage.getItem(this.KEY)||'[]')}catch{return[]}},save(r){const all=this.getAll();r.id='CTX-'+Date.now();r.blockNum=4891200+all.length+1;r.blockHash='0x'+Array.from({length:32},()=>Math.floor(Math.random()*16).toString(16)).join('');r.cert='CHTX-2026-'+r.blockNum;r.filedAt=new Date().toISOString();r.status=this._status(r);all.unshift(r);localStorage.setItem(this.KEY,JSON.stringify(all));return r},_status(r){if(!r.pan||r.pan.length<10)return'incorrect';if((r.grossSalary||0)<=0)return'incorrect';if(r.tdsEmployer>(r.totalTaxLiability||0)*2.5&&(r.totalTaxLiability||0)>0)return'flagged';return'correct'}};
+
+  /* ── HELPERS ── */
+  const $=id=>document.getElementById(id);
+  const fmt=n=>'₹'+Math.abs(Math.round(n)).toLocaleString('en-IN');
+  const v=id=>parseFloat($(id)?.value||0)||0;
+  const sv=(id,n)=>{const el=$(id);if(el)el.value=Math.round(n)};
+  const st=(id,s)=>{const el=$(id);if(el)el.textContent=s};
+
+  /* ── SLABS ── */
+  const NEW_SLABS=[{from:0,to:400000,rate:0,label:'Up to ₹4L'},{from:400000,to:800000,rate:5,label:'₹4L – ₹8L'},{from:800000,to:1200000,rate:10,label:'₹8L – ₹12L'},{from:1200000,to:1600000,rate:15,label:'₹12L – ₹16L'},{from:1600000,to:2000000,rate:20,label:'₹16L – ₹20L'},{from:2000000,to:2400000,rate:25,label:'₹20L – ₹24L'},{from:2400000,to:Infinity,rate:30,label:'Above ₹24L'}];
+  const OLD_SLABS=[{from:0,to:250000,rate:0,label:'Up to ₹2.5L'},{from:250000,to:500000,rate:5,label:'₹2.5L – ₹5L'},{from:500000,to:1000000,rate:20,label:'₹5L – ₹10L'},{from:1000000,to:Infinity,rate:30,label:'Above ₹10L'}];
+  function slabTax(income,slabs){let tax=0;const rows=[];for(const s of slabs){if(income<=s.from)break;const t=Math.min(income,s.to)-s.from;const st=t*s.rate/100;tax+=st;rows.push({...s,taxable:t,slabTax:st})}return{tax,rows}}
+
+  /* ── COMPUTE ── */
+  function compute(){
+    const regime=$('regime').value;
+    $('regimeBadge').textContent=regime==='new'?'New Regime':'Old Regime';
+    const gs=v('grossSalary'),netSal=Math.max(0,gs-50000);
+    sv('netSalary',netSal);
+    let oth=0;document.querySelectorAll('[data-oi]').forEach(e=>oth+=parseFloat(e.value)||0);
+    sv('totalOther',oth);const gtiVal=netSal+oth;sv('gti',gtiVal);
+    const d80c=Math.min(v('d80c'),150000),d80ccd=Math.min(v('d80ccd'),50000),d80d=Math.min(v('d80d'),25000),d80tta=Math.min(v('d80tta'),10000),d80g=v('d80g');
+    const setB=(id,v,max)=>{const el=$(id);if(!el)return;if(v===0){el.textContent='—';el.className='badge b-gold'}else if(v>=max){el.textContent='Max ✓';el.className='badge b-green'}else{el.textContent='Partial';el.className='badge b-blue'}};
+    setB('s80c',v('d80c'),150000);setB('s80ccd',v('d80ccd'),50000);setB('s80d',v('d80d'),25000);setB('s80tta',v('d80tta'),10000);
+    const dedTotal=regime==='old'?d80c+d80ccd+d80d+d80tta+d80g:0;
+    sv('totalDed',dedTotal);const ntiVal=Math.max(0,gtiVal-dedTotal);sv('nti',ntiVal);
+    const slabs=regime==='new'?NEW_SLABS:OLD_SLABS;
+    const{tax:raw,rows}=slabTax(ntiVal,slabs);
+    let rebate=0;
+    if(regime==='new'&&ntiVal<=700000)rebate=raw;
+    if(regime==='old'&&ntiVal<=500000)rebate=Math.min(raw,12500);
+    const tAfter=Math.max(0,raw-rebate);
+    let surRate=0;if(ntiVal>50000000)surRate=37;else if(ntiVal>20000000)surRate=25;else if(ntiVal>10000000)surRate=15;else if(ntiVal>5000000)surRate=10;
+    const sur=tAfter*surRate/100,cess=(tAfter+sur)*.04,ttl=Math.round(tAfter+sur+cess);
+    sv('taxOnInc',tAfter);sv('cessAmt',cess);sv('totalTaxLiability',ttl);
+    st('r-rawTax',fmt(tAfter));st('r-surRate',surRate+'%');st('r-sur',fmt(sur));st('r-cess',fmt(cess));st('r-ttl',fmt(ttl));
+    const tp=v('tdsEmployer')+v('tdsOther')+v('advTax')+v('satTax');
+    sv('totalPaid',tp);const due=ttl-tp;
+    st('r-paid',fmt(tp));
+    const dLbl=due>=0?'Tax Payable':'Refund Due';
+    st('r-duelbl',dLbl);
+    const dEl=$('r-due');if(dEl){dEl.textContent=(due<0?'(':'')+fmt(Math.abs(due))+(due<0?')':'');dEl.style.color=due<0?'var(--green)':'var(--gold)'}
+    let sr='';rows.forEach(r=>{sr+=`<div class="tx-row" style="margin-bottom:6px"><span class="tx-lbl">${r.label}</span><span class="tx-rate">${r.rate}%</span><span class="tx-amt" style="color:${r.rate===0?'var(--text-dim)':'var(--text)'}">${fmt(r.slabTax)}</span></div>`});
+    if(rebate>0)sr+=`<div class="tx-row cred" style="margin-bottom:6px"><span class="tx-lbl">Less: Rebate u/s 87A</span><span class="tx-rate"></span><span class="tx-amt">-${fmt(rebate)}</span></div>`;
+    $('slabRows').innerHTML=sr;
+    const cols=['var(--text-dim)','#4f8ef7','var(--teal)','var(--gold)','#ff8a50','var(--red)','#cc2244'];
+    let sv2='';rows.forEach((r,i)=>{const pct=ntiVal>0?Math.min(100,(r.taxable/ntiVal)*100):0;sv2+=`<div class="slab-row"><span class="slab-rng">${r.label}</span><div class="sbar-wrap"><div class="sbar" style="width:${pct}%;background:${cols[i]}"></div></div><span class="slab-rate">${r.rate}%</span></div>`});
+    $('slabViz').innerHTML=sv2||'<div style="font-family:var(--mono);font-size:11px;color:var(--text-dim)">Enter income to see slabs.</div>';
+    st('p-gs',fmt(gs));st('p-oi',fmt(oth));st('p-gti',fmt(gtiVal));st('p-ded','-'+fmt(dedTotal));st('p-nti',fmt(ntiVal));
+    st('p-tax',fmt(tAfter));st('p-cess',fmt(cess));st('p-ttl',fmt(ttl));st('p-paid',fmt(tp));
+    st('p-duelbl',due>=0?'Balance Due':'Refund Due');
+    const pDue=$('p-due');if(pDue){pDue.textContent=due<0?'('+fmt(Math.abs(due))+')':fmt(due);pDue.style.color=due<0?'var(--green)':'var(--gold)'}
+    $('updLbl').textContent='Updated now';
+    calcProg();
+  }
+
+  /* ── PROGRESS ── */
+  function calcProg(){
+    const checks=[!!$('firstName')?.value,!!$('lastName')?.value,!!$('pan')?.value&&$('pan').value.length>=10,!!$('email')?.value,!!$('mobile')?.value,v('grossSalary')>0,v('tdsEmployer')>=0,!!$('declCheck')?.checked];
+    const pct=Math.round(checks.filter(Boolean).length/checks.length*100);
+    $('pctLbl').textContent=pct+'%';
+    $('progFill').style.width=pct+'%';
+  }
+
+  /* ── ADD ROW ── */
+  function addRow(){
+    const c=$('otherRows'),d=document.createElement('div');d.className='inc-row';
+    d.innerHTML=`<div class="field"><label class="f-label">Head</label><select class="f-inp"><option>Interest (Savings)</option><option>Interest (FD)</option><option>Rental Income</option><option>STCG</option><option>LTCG</option><option>Dividend</option><option>Other</option></select></div><div class="field"><label class="f-label">Description</label><input class="f-inp" type="text" placeholder="Details…"/></div><div class="field"><label class="f-label">Amount (₹)</label><div class="pfx-wrap"><span class="pfx">₹</span><input class="f-inp" type="number" placeholder="0" data-oi oninput="compute()"/></div></div><button class="rm-btn" onclick="this.closest('.inc-row').remove();compute()">×</button>`;
+    c.appendChild(d);
+  }
+
+  /* ── NAV ── */
+  function goSec(id,idx){document.getElementById(id)?.scrollIntoView({behavior:'smooth',block:'start'});document.querySelectorAll('.nav-item').forEach((n,i)=>{n.classList.toggle('active',i===idx)})}
+
+  /* ── DRAFT ── */
+  function saveDraft(){showToast('💾','Draft saved to browser storage.')}
+
+  /* ── TOAST ── */
+  let tt;function showToast(icon,msg){$('t-icon').textContent=icon;$('t-msg').textContent=msg;$('toast').classList.remove('hide');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.add('hide'),3500)}
+
+  /* ── OVERLAYS ── */
+  function openConfirm(){
+    const fn=$('firstName')?.value||'',ln=$('lastName')?.value||'',pan=$('pan')?.value||'—';
+    const ntiVal=v('nti'),ttlVal=v('totalTaxLiability'),tp=v('totalPaid'),due=ttlVal-tp;
+    st('c-name',fn+' '+ln);st('c-pan',pan);st('c-nti',fmt(ntiVal));st('c-tax',fmt(ttlVal));
+    $('c-duelbl').textContent=due>=0?'Balance Due':'Refund Due';
+    $('c-due').textContent=due<0?'('+fmt(Math.abs(due))+')':fmt(due);
+    $('c-due').style.color=due<0?'var(--green)':'var(--gold)';
+    $('c-hash').textContent='0x'+Array.from({length:32},()=>Math.floor(Math.random()*16).toString(16)).join('');
+    $('ovConfirm').classList.add('show');
+  }
+  function closeOv(id){$(id).classList.remove('show')}
+
+  /* ── SUBMIT ── */
+  function submitReturn(){
+    closeOv('ovConfirm');
+    const record={
+      firstName:$('firstName')?.value||'',lastName:$('lastName')?.value||'',
+      middleName:$('middleName')?.value||'',pan:$('pan')?.value||'',
+      aadhaar:$('aadhaar')?.value||'',dob:$('dob')?.value||'',
+      gender:$('gender')?.value||'Male',resStatus:$('resStatus')?.value||'Resident',
+      itrType:$('itrType')?.value||'ITR-1',email:$('email')?.value||'',
+      mobile:$('mobile')?.value||'',address:$('address')?.value||'',
+      ifsc:$('ifsc')?.value||'',bankAcc:$('bankAcc')?.value||'',
+      employerName:$('employerName')?.value||'',employerTAN:$('employerTAN')?.value||'',
+      grossSalary:v('grossSalary'),hra:v('hra'),lta:v('lta'),
+      netSalary:v('netSalary'),
+      otherIncome:v('totalOther'),gti:v('gti'),
+      d80c:v('d80c'),d80ccd:v('d80ccd'),d80d:v('d80d'),d80tta:v('d80tta'),d80g:v('d80g'),
+      deductions:v('totalDed'),nti:v('nti'),
+      taxOnIncome:v('taxOnInc'),cessAmt:v('cessAmt'),totalTaxLiability:v('totalTaxLiability'),
+      tdsEmployer:v('tdsEmployer'),tdsOther:v('tdsOther'),advanceTax:v('advTax'),sat:v('satTax'),
+      totalPaid:v('totalPaid'),regime:$('regime')?.value||'new',
+      verifyMode:$('verifyMode')?.value||'',filedBy:$('filedBy')?.value||'Self',
+      signPlace:$('signPlace')?.value||'',
+      assessmentYear:'2025-26'
+    };
+    const saved=Store.save(record);
+    st('s-blk','#'+saved.blockNum);
+    st('s-cert',saved.cert);
+    st('s-time',new Date(saved.filedAt).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'medium'}));
+    st('s-hash',saved.blockHash);
+    $('ovSuccess').classList.add('show');
+    showToast('✅','Return recorded on block #'+saved.blockNum);
+  }
+
+  /* ── BLOCK COUNTER ── */
+  let blk=4891205;
+  function updateBlk(){blk++;st('blkNum','#'+blk.toLocaleString('en-IN'));st('sbBlock','Next Block: #'+blk.toLocaleString('en-IN'))}
+  setInterval(updateBlk,8000);
+
+  // Init
+  loadTopbar();
+  addRow();
+  compute();
+</script>
+</body>
+</html>

@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ChainTax — Admin Panel</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Mono:wght@400;500;600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet"/>
+  <style>
+    :root{
+      --navy:#070b17;--navy-mid:#0c1220;--navy-card:#0f1626;--navy-card2:#121e30;
+      --navy-border:#192840;--navy-border2:#213450;
+      --teal:#00c9a7;--teal-dim:rgba(0,201,167,.10);
+      --gold:#f5c842;--gold-dim:rgba(245,200,66,.12);
+      --red:#ff5370;--red-dim:rgba(255,83,112,.12);
+      --blue:#4f8ef7;--blue-dim:rgba(79,142,247,.10);
+      --green:#40c97a;--green-dim:rgba(64,201,122,.10);
+      --orange:#ff8c42;--orange-dim:rgba(255,140,66,.12);
+      --text:#dce6f5;--text-muted:#6a84a2;--text-dim:#2e4460;
+      --mono:'IBM Plex Mono',monospace;--serif:'DM Serif Display',serif;--sans:'DM Sans',sans-serif;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{background:var(--navy);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.6;min-height:100vh}
+    body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,201,167,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(0,201,167,.025) 1px,transparent 1px);background-size:44px 44px;pointer-events:none;z-index:0}
+
+    /* TOPBAR */
+    .topbar{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 32px;height:62px;background:rgba(7,11,23,.94);backdrop-filter:blur(20px);border-bottom:1px solid var(--navy-border)}
+    .logo-pill{display:flex;align-items:center;gap:9px;text-decoration:none}
+    .logo-box{width:32px;height:32px;border-radius:7px;background:var(--teal);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--navy)}
+    .logo-text{font-family:var(--serif);font-size:18px;color:var(--text)}.logo-text span{color:var(--teal)}
+    .admin-badge{padding:4px 12px;background:rgba(240,180,41,.1);border:1px solid rgba(240,180,41,.3);border-radius:6px;font-family:var(--mono);font-size:10px;color:var(--gold);letter-spacing:.05em}
+    .topbar-right{display:flex;align-items:center;gap:12px}
+    .btn{padding:8px 18px;border-radius:7px;font-family:var(--sans);font-size:13px;cursor:pointer;transition:all .2s;border:none;font-weight:500}
+    .btn-ghost{background:transparent;border:1px solid var(--navy-border);color:var(--text-muted)}.btn-ghost:hover{border-color:var(--teal);color:var(--teal)}
+    .btn-teal{background:var(--teal);color:var(--navy)}.btn-teal:hover{background:#00ddb8;box-shadow:0 0 16px rgba(0,201,167,.3)}
+    .btn-red{background:var(--red-dim);border:1px solid rgba(255,83,112,.25);color:var(--red)}.btn-red:hover{background:rgba(255,83,112,.2)}
+    .btn-green{background:var(--green-dim);border:1px solid rgba(64,201,122,.25);color:var(--green)}.btn-green:hover{background:rgba(64,201,122,.2)}
+
+    /* LAYOUT */
+    .page-wrap{position:relative;z-index:1;display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 62px)}
+
+    /* SIDEBAR */
+    .sidebar{border-right:1px solid var(--navy-border);padding:24px 16px;position:sticky;top:62px;height:calc(100vh - 62px);overflow-y:auto}
+    .sb-title{font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:.14em;color:var(--text-dim);margin-bottom:12px;padding:0 6px}
+    .sb-nav{display:flex;flex-direction:column;gap:2px;margin-bottom:16px}
+    .nav-item{display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:7px;cursor:pointer;transition:all .2s;font-size:13px;color:var(--text-muted);border:1px solid transparent}
+    .nav-item:hover{background:var(--navy-card);color:var(--text)}.nav-item.active{background:var(--teal-dim);border-color:rgba(0,201,167,.2);color:var(--teal)}
+    .nav-item .ic{font-size:14px;width:18px;text-align:center}
+    .sb-div{height:1px;background:var(--navy-border);margin:12px 0}
+    .sb-stat{padding:8px 10px;border-radius:8px;background:var(--navy-card);border:1px solid var(--navy-border);margin-bottom:8px}
+    .sb-stat-lbl{font-family:var(--mono);font-size:9px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.1em;margin-bottom:4px}
+    .sb-stat-val{font-family:var(--mono);font-size:18px;font-weight:600}
+
+    /* MAIN */
+    .main{padding:28px 32px;overflow-y:auto}
+
+    /* STATS ROW */
+    .stats-row{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-bottom:28px}
+    .stat-card{background:var(--navy-card);border:1px solid var(--navy-border);border-radius:12px;padding:18px 20px;transition:border-color .3s,transform .3s}
+    .stat-card:hover{border-color:var(--navy-border2);transform:translateY(-2px)}
+    .stat-icon{font-size:22px;margin-bottom:10px}
+    .stat-label{font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:var(--text-dim);margin-bottom:6px}
+    .stat-val{font-family:var(--serif);font-size:26px;line-height:1}
+    .stat-sub{font-family:var(--mono);font-size:10px;color:var(--text-dim);margin-top:5px}
+
+    /* CHARTS ROW */
+    .charts-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:28px}
+    .chart-card{background:var(--navy-card);border:1px solid var(--navy-border);border-radius:12px;padding:20px;overflow:hidden}
+    .chart-title{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--text-dim);margin-bottom:16px;display:flex;align-items:center;justify-content:space-between}
+
+    /* DONUT */
+    .donut-wrap{display:flex;align-items:center;gap:16px}
+    .donut-svg{flex-shrink:0}
+    .donut-legend{display:flex;flex-direction:column;gap:7px;flex:1}
+    .legend-item{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--text-muted)}
+    .legend-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+    .legend-val{margin-left:auto;font-family:var(--mono);font-size:11px;font-weight:600}
+
+    /* BAR CHART */
+    .bar-chart{display:flex;flex-direction:column;gap:8px}
+    .bar-row{display:flex;align-items:center;gap:10px}
+    .bar-lbl{font-size:11px;color:var(--text-muted);min-width:90px;font-weight:300}
+    .bar-track{flex:1;height:8px;background:var(--navy-border);border-radius:4px;overflow:hidden}
+    .bar-fill{height:100%;border-radius:4px;transition:width .8s ease}
+    .bar-val{font-family:var(--mono);font-size:10px;color:var(--text-dim);min-width:52px;text-align:right}
+
+    /* TABLE */
+    .tbl-card{background:var(--navy-card);border:1px solid var(--navy-border);border-radius:14px;overflow:hidden;margin-bottom:24px}
+    .tbl-head{display:flex;align-items:center;justify-content:space-between;padding:16px 22px;border-bottom:1px solid var(--navy-border);background:var(--navy-mid)}
+    .tbl-title{font-size:15px;font-weight:500;display:flex;align-items:center;gap:10px}
+    .tbl-actions{display:flex;gap:10px;align-items:center}
+    .search-inp{background:var(--navy);border:1px solid var(--navy-border);border-radius:7px;padding:7px 12px 7px 32px;color:var(--text);font-family:var(--sans);font-size:13px;outline:none;width:200px;transition:border-color .2s;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23304560' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:10px center}
+    .search-inp:focus{border-color:var(--teal)}
+    .search-inp::placeholder{color:var(--text-dim)}
+    .filter-sel{background:var(--navy);border:1px solid var(--navy-border);border-radius:7px;padding:7px 28px 7px 11px;color:var(--text);font-family:var(--sans);font-size:13px;outline:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' viewBox='0 0 11 11'%3E%3Cpath fill='%23304560' d='M5.5 7L1 2h9z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;cursor:pointer}
+    .filter-sel:focus{border-color:var(--teal);outline:none}
+
+    table{width:100%;border-collapse:collapse}
+    thead tr{border-bottom:1px solid var(--navy-border)}
+    th{font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:var(--text-dim);padding:11px 16px;text-align:left;font-weight:400;white-space:nowrap}
+    th.sortable{cursor:pointer}.th.sortable:hover{color:var(--teal)}
+    td{padding:13px 16px;border-bottom:1px solid rgba(25,40,64,.6);font-size:13px;vertical-align:middle}
+    tr:last-child td{border-bottom:none}
+    tr:hover td{background:rgba(15,22,38,.6)}
+    .td-name{font-weight:500}
+    .td-pan{font-family:var(--mono);font-size:11px;color:var(--text-muted)}
+    .td-amt{font-family:var(--mono);font-size:13px;font-weight:600}
+    .td-hash{font-family:var(--mono);font-size:10px;color:var(--text-dim)}
+    .td-time{font-family:var(--mono);font-size:10px;color:var(--text-dim);white-space:nowrap}
+
+    .badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:100px;font-family:var(--mono);font-size:10px;font-weight:500;white-space:nowrap}
+    .b-green{background:var(--green-dim);color:var(--green);border:1px solid rgba(64,201,122,.2)}
+    .b-red{background:var(--red-dim);color:var(--red);border:1px solid rgba(255,83,112,.2)}
+    .b-gold{background:var(--gold-dim);color:var(--gold);border:1px solid rgba(245,200,66,.2)}
+    .b-blue{background:var(--blue-dim);color:var(--blue);border:1px solid rgba(79,142,247,.2)}
+    .b-orange{background:var(--orange-dim);color:var(--orange);border:1px solid rgba(255,140,66,.2)}
+
+    .action-cell{display:flex;gap:6px}
+    .ic-btn{width:30px;height:30px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer;transition:all .2s;border:none}
+    .ic-btn-view{background:var(--blue-dim);border:1px solid rgba(79,142,247,.2);color:var(--blue)}.ic-btn-view:hover{background:rgba(79,142,247,.2)}
+    .ic-btn-appr{background:var(--green-dim);border:1px solid rgba(64,201,122,.2);color:var(--green)}.ic-btn-appr:hover{background:rgba(64,201,122,.2)}
+    .ic-btn-flag{background:var(--gold-dim);border:1px solid rgba(245,200,66,.2);color:var(--gold)}.ic-btn-flag:hover{background:rgba(245,200,66,.2)}
+    .ic-btn-del{background:var(--red-dim);border:1px solid rgba(255,83,112,.2);color:var(--red)}.ic-btn-del:hover{background:rgba(255,83,112,.2)}
+
+    /* EMPTY STATE */
+    .empty-state{padding:60px 20px;text-align:center}
+    .empty-icon{font-size:48px;margin-bottom:16px}
+    .empty-title{font-family:var(--serif);font-size:22px;margin-bottom:8px}
+    .empty-sub{color:var(--text-muted);font-size:14px;font-weight:300;margin-bottom:24px}
+
+    /* DETAIL OVERLAY */
+    .overlay{display:none;position:fixed;inset:0;background:rgba(7,11,23,.9);backdrop-filter:blur(12px);z-index:300;align-items:flex-start;justify-content:center;padding:40px 20px;overflow-y:auto}
+    .overlay.show{display:flex}
+    .det-card{background:var(--navy-card);border:1px solid var(--navy-border);border-radius:18px;max-width:760px;width:100%;animation:fadeUp .35s ease;overflow:hidden;margin:auto}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+    .det-head{background:var(--navy-mid);padding:22px 28px;border-bottom:1px solid var(--navy-border);display:flex;align-items:center;justify-content:space-between}
+    .det-title{font-family:var(--serif);font-size:22px}
+    .det-sub{font-size:13px;color:var(--text-muted);font-weight:300;margin-top:2px}
+    .close-btn{width:32px;height:32px;border-radius:7px;background:var(--red-dim);border:1px solid rgba(255,83,112,.2);color:var(--red);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+    .det-body{padding:24px 28px;display:grid;grid-template-columns:1fr 1fr;gap:20px}
+    .det-section{background:var(--navy);border:1px solid var(--navy-border);border-radius:10px;padding:16px}
+    .det-sec-title{font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:.12em;color:var(--text-dim);margin-bottom:12px}
+    .det-line{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid rgba(25,40,64,.5);font-size:13px}
+    .det-line:last-child{border-bottom:none}
+    .det-lbl{color:var(--text-muted);font-weight:300}
+    .det-val{font-family:var(--mono);font-size:12px;font-weight:500;text-align:right}
+    .det-hash-box{grid-column:span 2;background:rgba(0,201,167,.04);border:1px solid rgba(0,201,167,.15);border-radius:10px;padding:16px}
+    .hash-lbl{font-family:var(--mono);font-size:9px;color:var(--text-dim);margin-bottom:5px;text-transform:uppercase;letter-spacing:.1em}
+    .hash-val{font-family:var(--mono);font-size:11px;color:var(--teal);word-break:break-all}
+    .det-foot{padding:16px 28px;border-top:1px solid var(--navy-border);display:flex;gap:10px;flex-wrap:wrap}
+
+    /* TOAST */
+    .toast{position:fixed;bottom:24px;right:24px;background:var(--navy-card);border:1px solid var(--navy-border);border-radius:10px;padding:13px 18px;display:flex;align-items:center;gap:10px;font-size:13px;z-index:500;box-shadow:0 8px 32px rgba(0,0,0,.5);animation:fadeUp .3s ease;max-width:340px}
+    .toast.hide{display:none}
+
+    /* NOTE TEXTAREA */
+    .note-ta{width:100%;background:var(--navy);border:1px solid var(--navy-border);border-radius:8px;padding:10px 13px;color:var(--text);font-family:var(--sans);font-size:13px;outline:none;resize:vertical;min-height:70px}
+    .note-ta:focus{border-color:var(--teal)}
+
+    /* RESPONSIVE */
+    @media(max-width:1100px){.stats-row{grid-template-columns:repeat(3,1fr)}.charts-row{grid-template-columns:1fr 1fr}}
+    @media(max-width:860px){.page-wrap{grid-template-columns:1fr}.sidebar{display:none}.main{padding:16px}}
+    @media(max-width:640px){.stats-row{grid-template-columns:1fr 1fr}.charts-row{grid-template-columns:1fr}.det-body{grid-template-columns:1fr}.det-hash-box{grid-column:span 1}.tbl-actions{flex-wrap:wrap}.search-inp{width:140px}}
+  </style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div style="display:flex;align-items:center;gap:14px">
+    <a class="logo-pill" href="index.html">
+      <div class="logo-box">CT</div>
+      <span class="logo-text">Chain<span>Tax</span></span>
+    </a>
+    <div class="admin-badge">🛡 ADMIN PANEL</div>
+  </div>
+  <div class="topbar-right">
+    <button class="btn btn-ghost" onclick="logout()" >Logout</button>
+    <button class="btn btn-ghost" onclick="loadData()">🔄 Refresh</button>
+    <button class="btn btn-ghost" onclick="exportCSV()">⬇ Export CSV</button>
+    <a href="new-tax-return.html" class="btn btn-teal">＋ New Return</a>
+  </div>
+</header>
+
+<div class="page-wrap">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sb-title">Navigation</div>
+    <div class="sb-nav">
+      <div class="nav-item active" onclick="showView('dashboard')"><span class="ic">📊</span>Dashboard</div>
+      <div class="nav-item" onclick="showView('all')"><span class="ic">📋</span>All Returns</div>
+      <div class="nav-item" onclick="showView('correct')"><span class="ic">✅</span>Correct</div>
+      <div class="nav-item" onclick="showView('incorrect')"><span class="ic">❌</span>Incorrect</div>
+      <div class="nav-item" onclick="showView('flagged')"><span class="ic">🚩</span>Flagged</div>
+    </div>
+    <div class="sb-div"></div>
+    <div class="sb-title">Quick Stats</div>
+    <div class="sb-stat"><div class="sb-stat-lbl">Total Returns</div><div class="sb-stat-val" id="sb-total" style="color:var(--teal)">0</div></div>
+    <div class="sb-stat"><div class="sb-stat-lbl">Correct</div><div class="sb-stat-val" id="sb-correct" style="color:var(--green)">0</div></div>
+    <div class="sb-stat"><div class="sb-stat-lbl">Incorrect</div><div class="sb-stat-val" id="sb-incorrect" style="color:var(--red)">0</div></div>
+    <div class="sb-stat"><div class="sb-stat-lbl">Flagged</div><div class="sb-stat-val" id="sb-flagged" style="color:var(--gold)">0</div></div>
+    <div class="sb-div"></div>
+    <div class="sb-title">Actions</div>
+    <div style="display:flex;flex-direction:column;gap:7px;padding:0 4px">
+      <button class="btn btn-ghost" style="font-size:12px;text-align:left;width:100%" onclick="seedDemo()">🌱 Load Demo Data</button>
+      <button class="btn btn-red" style="font-size:12px;text-align:left;width:100%" onclick="clearAll()">🗑 Clear All Data</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main" id="mainArea">
+    <!-- filled by JS -->
+  </main>
+</div>
+
+<!-- DETAIL OVERLAY -->
+<div class="overlay" id="detOverlay">
+  <div class="det-card" id="detCard"><!-- filled by JS --></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast hide" id="toast"><span id="t-icon">✅</span><span id="t-msg">Done.</span></div>
+
+<script>
+ 
+function logout(){
+
+localStorage.removeItem("ct_session");
+
+window.location.href="login.html";
+
+}
+
+/* ── STORE ── */
+const Store={KEY:'chaintax_returns',getAll(){try{return JSON.parse(localStorage.getItem(this.KEY)||'[]')}catch{return[]}},updateStatus(id,status,note){const all=this.getAll();const i=all.findIndex(r=>r.id===id);if(i!==-1){all[i].status=status;all[i].adminNote=note||'';all[i].reviewedAt=new Date().toISOString();localStorage.setItem(this.KEY,JSON.stringify(all))}},delete(id){localStorage.setItem(this.KEY,JSON.stringify(this.getAll().filter(r=>r.id!==id)))},seed(){if(this.getAll().length>0){showToast('ℹ️','Data already exists. Clear first.');return}const demos=[{firstName:'Priya',lastName:'Mehta',pan:'BCDFE5678G',email:'priya@gmail.com',mobile:'9876543210',grossSalary:980000,otherIncome:18000,deductions:200000,tdsEmployer:62000,tdsOther:1800,advanceTax:0,totalTaxLiability:58240,totalPaid:63800,regime:'new',itrType:'ITR-1 (Sahaj)',assessmentYear:'2025-26',employerName:'Infosys Ltd',signPlace:'Pune'},{firstName:'Rahul',lastName:'Verma',pan:'ABCDE1234F',email:'rahul@corp.in',mobile:'9123456780',grossSalary:1850000,otherIncome:72000,deductions:237000,tdsEmployer:185000,tdsOther:7200,advanceTax:0,totalTaxLiability:198450,totalPaid:192200,regime:'new',itrType:'ITR-2',assessmentYear:'2025-26',employerName:'TechCorp India',signPlace:'Bengaluru'},{firstName:'Sneha',lastName:'Iyer',pan:'XYZIP9012H',email:'sneha@startup.io',mobile:'9988776655',grossSalary:620000,otherIncome:9500,deductions:150000,tdsEmployer:0,tdsOther:950,advanceTax:5000,totalTaxLiability:0,totalPaid:5950,regime:'new',itrType:'ITR-1 (Sahaj)',assessmentYear:'2025-26',employerName:'Razorpay',signPlace:'Bengaluru'},{firstName:'Amit',lastName:'Sharma',pan:'PQRST6789J',email:'amit@infosys.com',mobile:'9001234567',grossSalary:2400000,otherIncome:140000,deductions:200000,tdsEmployer:420000,tdsOther:14000,advanceTax:50000,totalTaxLiability:498720,totalPaid:484000,regime:'old',itrType:'ITR-2',assessmentYear:'2025-26',employerName:'Wipro Ltd',signPlace:'Hyderabad'},{firstName:'Kavya',lastName:'Nair',pan:'LMNOP3456K',email:'kavya@tcs.com',mobile:'8765432109',grossSalary:760000,otherIncome:22000,deductions:180000,tdsEmployer:28000,tdsOther:2200,advanceTax:0,totalTaxLiability:29120,totalPaid:30200,regime:'new',itrType:'ITR-1 (Sahaj)',assessmentYear:'2025-26',employerName:'TCS',signPlace:'Chennai'},{firstName:'Dev',lastName:'Krishnan',pan:'',email:'dev@freelance.in',mobile:'9555123456',grossSalary:410000,otherIncome:185000,deductions:50000,tdsEmployer:0,tdsOther:18500,advanceTax:0,totalTaxLiability:21060,totalPaid:18500,regime:'new',itrType:'ITR-4 (Sugam)',assessmentYear:'2025-26',employerName:'Self-Employed',signPlace:'Mumbai'}];
+    demos.forEach(d=>{d.id='CTX-'+Date.now()+'-'+Math.random().toString(36).substr(2,5);d.blockNum=4891200+Math.floor(Math.random()*100);d.blockHash='0x'+Array.from({length:32},()=>Math.floor(Math.random()*16).toString(16)).join('');d.cert='CHTX-2026-'+d.blockNum;d.filedAt=new Date(Date.now()-Math.random()*30*86400000).toISOString();d.nti=(d.grossSalary||0)+(d.otherIncome||0)-(d.deductions||0);d.status=(!d.pan||d.pan.length<10)?'incorrect':(d.tdsEmployer>(d.totalTaxLiability||0)*2.5&&(d.totalTaxLiability||0)>0)?'flagged':'correct';setTimeout(()=>{},0)});const all=this.getAll();demos.forEach(d=>all.unshift(d));localStorage.setItem(this.KEY,JSON.stringify(all));showToast('🌱','Demo data loaded!');loadData()}};
+
+/* ── HELPERS ── */
+const $=id=>document.getElementById(id);
+const fmt=n=>'₹'+Math.abs(Math.round(n||0)).toLocaleString('en-IN');
+const fmtN=n=>Math.round(n||0).toLocaleString('en-IN');
+let tt;function showToast(icon,msg){$('t-icon').textContent=icon;$('t-msg').textContent=msg;$('toast').classList.remove('hide');clearTimeout(tt);tt=setTimeout(()=>$('toast').classList.add('hide'),3500)}
+function timeAgo(iso){if(!iso)return'—';const s=Math.floor((Date.now()-new Date(iso))/1000);if(s<60)return s+'s ago';if(s<3600)return Math.floor(s/60)+'m ago';if(s<86400)return Math.floor(s/3600)+'h ago';return Math.floor(s/86400)+'d ago'}
+
+/* ── STATE ── */
+let allData=[],filteredData=[],currentView='dashboard',searchTerm='',statusFilter='all',sortCol='filedAt',sortDir=-1;
+
+/* ── LOAD ── */
+function loadData(){
+  allData=Store.getAll();
+  updateSidebar();
+  renderView();
+}
+
+function updateSidebar(){
+  const c=allData.filter(r=>r.status==='correct').length;
+  const ic=allData.filter(r=>r.status==='incorrect').length;
+  const fl=allData.filter(r=>r.status==='flagged').length;
+  $('sb-total').textContent=allData.length;
+  $('sb-correct').textContent=c;
+  $('sb-incorrect').textContent=ic;
+  $('sb-flagged').textContent=fl;
+}
+
+function showView(v){
+  currentView=v;statusFilter=v==='all'||v==='dashboard'?'all':v;
+  document.querySelectorAll('.nav-item').forEach((n,i)=>{
+    n.classList.toggle('active',['dashboard','all','correct','incorrect','flagged'][i]===v)
+  });
+  renderView();
+}
+
+/* ── RENDER VIEW ── */
+function renderView(){
+  if(currentView==='dashboard') renderDashboard();
+  else renderTable();
+}
+
+/* ── DASHBOARD ── */
+function renderDashboard(){
+  const d=allData;
+  const total=d.length,correct=d.filter(r=>r.status==='correct').length,
+        incorrect=d.filter(r=>r.status==='incorrect').length,flagged=d.filter(r=>r.status==='flagged').length;
+  const totalTax=d.reduce((a,r)=>a+(r.totalTaxLiability||0),0);
+  const totalIncome=d.reduce((a,r)=>a+(r.grossSalary||0)+(r.otherIncome||0),0);
+
+  // Income brackets for bar chart
+  const brackets=[
+    {lbl:'Below ₹5L',count:d.filter(r=>(r.grossSalary||0)<500000).length},
+    {lbl:'₹5L – ₹10L',count:d.filter(r=>(r.grossSalary||0)>=500000&&(r.grossSalary||0)<1000000).length},
+    {lbl:'₹10L – ₹20L',count:d.filter(r=>(r.grossSalary||0)>=1000000&&(r.grossSalary||0)<2000000).length},
+    {lbl:'Above ₹20L',count:d.filter(r=>(r.grossSalary||0)>=2000000).length},
+  ];
+  const maxBrkt=Math.max(...brackets.map(b=>b.count),1);
+  const bktColors=['var(--teal)','var(--blue)','var(--gold)','var(--red)'];
+
+  // ITR type distribution
+  const itrTypes={};d.forEach(r=>{const t=(r.itrType||'Unknown').split(' ')[0];itrTypes[t]=(itrTypes[t]||0)+1});
+  const itrMax=Math.max(...Object.values(itrTypes),1);
+
+  $('mainArea').innerHTML=`
+  <!-- STATS ROW -->
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-icon">📋</div><div class="stat-label">Total Returns</div><div class="stat-val" style="color:var(--teal)">${total}</div><div class="stat-sub">AY 2025–26</div></div>
+    <div class="stat-card"><div class="stat-icon">✅</div><div class="stat-label">Correct</div><div class="stat-val" style="color:var(--green)">${correct}</div><div class="stat-sub">${total?Math.round(correct/total*100):0}% of total</div></div>
+    <div class="stat-card"><div class="stat-icon">❌</div><div class="stat-label">Incorrect</div><div class="stat-val" style="color:var(--red)">${incorrect}</div><div class="stat-sub">Need review</div></div>
+    <div class="stat-card"><div class="stat-icon">🚩</div><div class="stat-label">Flagged</div><div class="stat-val" style="color:var(--gold)">${flagged}</div><div class="stat-sub">Under scrutiny</div></div>
+    <div class="stat-card"><div class="stat-icon">💰</div><div class="stat-label">Total Tax Revenue</div><div class="stat-val" style="color:var(--teal);font-size:20px">${totalTax>=10000000?'₹'+Math.round(totalTax/100000)+'L':'₹'+Math.round(totalTax/1000)+'K'}</div><div class="stat-sub">Across all returns</div></div>
+  </div>
+
+  <!-- CHARTS -->
+  <div class="charts-row">
+    <!-- Donut -->
+    <div class="chart-card">
+      <div class="chart-title">Status Distribution</div>
+      <div class="donut-wrap">
+        <svg class="donut-svg" width="90" height="90" viewBox="0 0 90 90" id="donutSvg"></svg>
+        <div class="donut-legend">
+          <div class="legend-item"><div class="legend-dot" style="background:var(--green)"></div>Correct<span class="legend-val" style="color:var(--green)">${correct}</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--red)"></div>Incorrect<span class="legend-val" style="color:var(--red)">${incorrect}</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background:var(--gold)"></div>Flagged<span class="legend-val" style="color:var(--gold)">${flagged}</span></div>
+        </div>
+      </div>
+    </div>
+    <!-- Income brackets -->
+    <div class="chart-card">
+      <div class="chart-title">Income Brackets</div>
+      <div class="bar-chart">${brackets.map((b,i)=>`<div class="bar-row"><span class="bar-lbl">${b.lbl}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.round(b.count/maxBrkt*100)}%;background:${bktColors[i]}"></div></div><span class="bar-val">${b.count} filer${b.count!==1?'s':''}</span></div>`).join('')}</div>
+    </div>
+    <!-- ITR types -->
+    <div class="chart-card">
+      <div class="chart-title">ITR Form Types</div>
+      <div class="bar-chart">${Object.entries(itrTypes).map(([t,c])=>`<div class="bar-row"><span class="bar-lbl">${t}</span><div class="bar-track"><div class="bar-fill" style="width:${Math.round(c/itrMax*100)}%;background:var(--blue)"></div></div><span class="bar-val">${c} filer${c!==1?'s':''}</span></div>`).join('')||'<div style="font-family:var(--mono);font-size:11px;color:var(--text-dim)">No data yet.</div>'}</div>
+    </div>
+  </div>
+
+  <!-- RECENT TABLE -->
+  <div class="tbl-card">
+    <div class="tbl-head">
+      <div class="tbl-title">📋 Recent Submissions</div>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-ghost" style="font-size:12px" onclick="showView('all')">View All →</button>
+      </div>
+    </div>
+    ${renderTableBody(d.slice(0,6),false)}
+  </div>
+  `;
+  // Draw donut
+  drawDonut(correct,incorrect,flagged);
+}
+
+function drawDonut(c,ic,fl){
+  const svg=$('donutSvg');if(!svg)return;
+  const total=c+ic+fl||1,r=35,cx=45,cy=45,stroke=12;
+  const circ=2*Math.PI*r;
+  const segs=[{v:c,color:'var(--green)'},{v:ic,color:'var(--red)'},{v:fl,color:'var(--gold)'}];
+  let offset=0,paths='';
+  segs.forEach(s=>{const pct=s.v/total;const dash=pct*circ;paths+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${s.color}" stroke-width="${stroke}" stroke-dasharray="${dash} ${circ-dash}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${cx} ${cy})" opacity="0.85"/>`;offset+=dash});
+  svg.innerHTML=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--navy-border)" stroke-width="${stroke}"/>${paths}<text x="${cx}" y="${cy+5}" text-anchor="middle" fill="var(--text)" font-family="IBM Plex Mono" font-size="13" font-weight="600">${c+ic+fl}</text>`;
+}
+
+/* ── TABLE VIEW ── */
+function renderTable(){
+  filteredData=allData.filter(r=>{
+    const matchStatus=statusFilter==='all'||r.status===statusFilter;
+    const q=searchTerm.toLowerCase();
+    const matchSearch=!q||((r.firstName||'')+(r.lastName||'')).toLowerCase().includes(q)||(r.pan||'').toLowerCase().includes(q)||(r.email||'').toLowerCase().includes(q)||(r.id||'').toLowerCase().includes(q);
+    return matchStatus&&matchSearch;
+  });
+  filteredData.sort((a,b)=>{
+    let av=a[sortCol],bv=b[sortCol];
+    if(typeof av==='string')return sortDir*(av||'').localeCompare(bv||'');
+    return sortDir*((av||0)-(bv||0));
+  });
+
+  const statusTitle={all:'All Returns',correct:'✅ Correct Returns',incorrect:'❌ Incorrect Returns',flagged:'🚩 Flagged Returns'}[statusFilter]||'Returns';
+  $('mainArea').innerHTML=`
+  <div class="tbl-card">
+    <div class="tbl-head">
+      <div class="tbl-title">${statusTitle} <span style="font-family:var(--mono);font-size:11px;color:var(--text-dim);font-weight:400;margin-left:8px">${filteredData.length} record${filteredData.length!==1?'s':''}</span></div>
+      <div class="tbl-actions">
+        <input class="search-inp" type="text" placeholder="Search name, PAN…" value="${searchTerm}" oninput="searchTerm=this.value;renderTable()"/>
+        <select class="filter-sel" onchange="statusFilter=this.value;renderTable()">
+          <option value="all" ${statusFilter==='all'?'selected':''}>All Status</option>
+          <option value="correct" ${statusFilter==='correct'?'selected':''}>Correct</option>
+          <option value="incorrect" ${statusFilter==='incorrect'?'selected':''}>Incorrect</option>
+          <option value="flagged" ${statusFilter==='flagged'?'selected':''}>Flagged</option>
+        </select>
+        <button class="btn btn-ghost" style="font-size:12px" onclick="exportCSV()">⬇ CSV</button>
+      </div>
+    </div>
+    ${renderTableBody(filteredData,true)}
+  </div>`;
+}
+
+function renderTableBody(data,showActions){
+  if(data.length===0)return`<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-title">No returns found</div><div class="empty-sub">Submit a new tax return or load demo data to get started.</div><div style="display:flex;gap:12px;justify-content:center"><button class="btn btn-ghost" onclick="seedDemo()">🌱 Load Demo Data</button><a href="new-tax-return.html" class="btn btn-teal">＋ New Return</a></div></div>`;
+  const statusBadge=s=>({correct:`<span class="badge b-green">✓ Correct</span>`,incorrect:`<span class="badge b-red">✗ Incorrect</span>`,flagged:`<span class="badge b-gold">🚩 Flagged</span>`}[s]||`<span class="badge b-blue">${s}</span>`);
+  const due=r=>{const d=(r.totalTaxLiability||0)-(r.totalPaid||0);return d>=0?`<span style="color:var(--gold)">${fmt(d)}</span>`:`<span style="color:var(--green)">(${fmt(Math.abs(d))}) Refund</span>`};
+  return`<div style="overflow-x:auto"><table><thead><tr>
+    <th>Taxpayer</th><th>PAN</th><th>ITR Type</th><th>Gross Income</th><th>Tax Liability</th><th>Balance Due</th><th>Status</th><th>Filed</th>${showActions?'<th>Actions</th>':''}
+  </tr></thead><tbody>${data.map(r=>`<tr>
+    <td><div class="td-name">${r.firstName||''} ${r.lastName||''}</div><div style="font-size:11px;color:var(--text-dim)">${r.email||''}</div></td>
+    <td class="td-pan">${r.pan||'—'}</td>
+    <td><span class="badge b-blue">${(r.itrType||'—').split(' ')[0]}</span></td>
+    <td class="td-amt">${fmt((r.grossSalary||0)+(r.otherIncome||0))}</td>
+    <td class="td-amt" style="color:var(--red)">${fmt(r.totalTaxLiability||0)}</td>
+    <td>${due(r)}</td>
+    <td>${statusBadge(r.status)}</td>
+    <td class="td-time">${timeAgo(r.filedAt)}</td>
+    ${showActions?`<td><div class="action-cell"><button class="ic-btn ic-btn-view" title="View Details" onclick="viewRecord('${r.id}')">👁</button><button class="ic-btn ic-btn-appr" title="Mark Correct" onclick="markStatus('${r.id}','correct')">✓</button><button class="ic-btn ic-btn-flag" title="Flag" onclick="markStatus('${r.id}','flagged')">🚩</button><button class="ic-btn ic-btn-del" title="Delete" onclick="deleteRecord('${r.id}')">✕</button></div></td>`:''}
+  </tr>`).join('')}</tbody></table></div>`;
+}
+
+/* ── DETAIL ── */
+function viewRecord(id){
+  const r=allData.find(x=>x.id===id);if(!r)return;
+  const due=(r.totalTaxLiability||0)-(r.totalPaid||0);
+  const statusBadge=s=>({correct:`<span class="badge b-green">✓ Correct</span>`,incorrect:`<span class="badge b-red">✗ Incorrect</span>`,flagged:`<span class="badge b-gold">🚩 Flagged</span>`}[s]||`<span class="badge b-blue">${s}</span>`);
+  $('detCard').innerHTML=`
+  <div class="det-head">
+    <div><div class="det-title">${r.firstName||''} ${r.lastName||''}</div><div class="det-sub">${r.id} · Filed ${timeAgo(r.filedAt)} · ${statusBadge(r.status)}</div></div>
+    <button class="close-btn" onclick="$('detOverlay').classList.remove('show')">×</button>
+  </div>
+  <div class="det-body">
+    <div class="det-section">
+      <div class="det-sec-title">Personal Info</div>
+      <div class="det-line"><span class="det-lbl">Full Name</span><span class="det-val">${r.firstName||''} ${r.lastName||''}</span></div>
+      <div class="det-line"><span class="det-lbl">PAN / TIN</span><span class="det-val" style="color:var(--teal)">${r.pan||'—'}</span></div>
+      <div class="det-line"><span class="det-lbl">Email</span><span class="det-val">${r.email||'—'}</span></div>
+      <div class="det-line"><span class="det-lbl">Mobile</span><span class="det-val">${r.mobile||'—'}</span></div>
+      <div class="det-line"><span class="det-lbl">ITR Type</span><span class="det-val">${r.itrType||'—'}</span></div>
+      <div class="det-line"><span class="det-lbl">Regime</span><span class="det-val">${r.regime==='new'?'New Regime':'Old Regime'}</span></div>
+      <div class="det-line"><span class="det-lbl">Employer</span><span class="det-val">${r.employerName||'—'}</span></div>
+    </div>
+    <div class="det-section">
+      <div class="det-sec-title">Income Summary</div>
+      <div class="det-line"><span class="det-lbl">Gross Salary</span><span class="det-val">${fmt(r.grossSalary||0)}</span></div>
+      <div class="det-line"><span class="det-lbl">Other Income</span><span class="det-val">${fmt(r.otherIncome||0)}</span></div>
+      <div class="det-line"><span class="det-lbl">Total Deductions</span><span class="det-val" style="color:var(--green)">-${fmt(r.deductions||0)}</span></div>
+      <div class="det-line"><span class="det-lbl">Net Taxable Income</span><span class="det-val" style="color:var(--gold)">${fmt(r.nti||(r.grossSalary||0)+(r.otherIncome||0)-(r.deductions||0))}</span></div>
+    </div>
+    <div class="det-section">
+      <div class="det-sec-title">Tax Computation</div>
+      <div class="det-line"><span class="det-lbl">Tax on Income</span><span class="det-val">${fmt(r.taxOnIncome||0)}</span></div>
+      <div class="det-line"><span class="det-lbl">Cess (4%)</span><span class="det-val">${fmt(r.cessAmt||0)}</span></div>
+      <div class="det-line"><span class="det-lbl">Total Tax Liability</span><span class="det-val" style="color:var(--red)">${fmt(r.totalTaxLiability||0)}</span></div>
+      <div class="det-line"><span class="det-lbl">Total Tax Paid</span><span class="det-val" style="color:var(--green)">${fmt(r.totalPaid||0)}</span></div>
+      <div class="det-line"><span class="det-lbl">${due>=0?'Balance Due':'Refund Due'}</span><span class="det-val" style="color:${due>=0?'var(--gold)':'var(--green)'}">${due<0?'('+fmt(Math.abs(due))+')':fmt(due)}</span></div>
+    </div>
+    <div class="det-section">
+      <div class="det-sec-title">TDS & Payments</div>
+      <div class="det-line"><span class="det-lbl">TDS (Employer)</span><span class="det-val">${fmt(r.tdsEmployer||0)}</span></div>
+      <div class="det-line"><span class="det-lbl">TDS (Other)</span><span class="det-val">${fmt(r.tdsOther||0)}</span></div>
+      <div class="det-line"><span class="det-lbl">Advance Tax</span><span class="det-val">${fmt(r.advanceTax||0)}</span></div>
+      <div class="det-line"><span class="det-lbl">Self-Assessment</span><span class="det-val">${fmt(r.sat||0)}</span></div>
+      <div class="det-line"><span class="det-lbl">Filed At</span><span class="det-val">${r.filedAt?new Date(r.filedAt).toLocaleString('en-IN',{dateStyle:'medium',timeStyle:'short'}):'—'}</span></div>
+    </div>
+    <div class="det-hash-box">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:12px">
+        <div><div class="hash-lbl">Block Number</div><div class="hash-val">#${r.blockNum||'—'}</div></div>
+        <div><div class="hash-lbl">Certificate</div><div class="hash-val">${r.cert||'—'}</div></div>
+      </div>
+      <div class="hash-lbl">Block Hash</div><div class="hash-val">${r.blockHash||'—'}</div>
+    </div>
+    <div class="det-section" style="grid-column:span 2">
+      <div class="det-sec-title">Admin Review</div>
+      <div style="display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap">
+        <div style="flex:1;min-width:200px">
+          <label style="font-family:var(--mono);font-size:9px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.1em;display:block;margin-bottom:6px">Admin Note</label>
+          <textarea class="note-ta" id="adminNote-${r.id}" placeholder="Add review note…">${r.adminNote||''}</textarea>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:7px;padding-top:22px">
+          <button class="btn btn-green" style="font-size:13px" onclick="markStatusFromDetail('${r.id}','correct')">✓ Mark Correct</button>
+          <button class="btn btn-ghost" style="font-size:13px;border-color:rgba(245,200,66,.3);color:var(--gold)" onclick="markStatusFromDetail('${r.id}','flagged')">🚩 Flag Return</button>
+          <button class="btn btn-red" style="font-size:13px" onclick="markStatusFromDetail('${r.id}','incorrect')">✗ Mark Incorrect</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="det-foot">
+    <button class="btn btn-ghost" onclick="$('detOverlay').classList.remove('show')">Close</button>
+    <button class="btn btn-ghost" onclick="exportSinglePDF('${r.id}')">🖨 Print / PDF</button>
+    <button class="btn btn-red" onclick="deleteRecord('${r.id}');$('detOverlay').classList.remove('show')">🗑 Delete Record</button>
+  </div>`;
+  $('detOverlay').classList.add('show');
+}
+
+/* ── ACTIONS ── */
+function markStatus(id,status){
+  Store.updateStatus(id,status,'');
+  loadData();
+  showToast(status==='correct'?'✅':status==='flagged'?'🚩':'❌',`Return marked as ${status}.`);
+}
+
+function markStatusFromDetail(id,status){
+  const note=$('adminNote-'+id)?.value||'';
+  Store.updateStatus(id,status,note);
+  loadData();
+  $('detOverlay').classList.remove('show');
+  showToast(status==='correct'?'✅':status==='flagged'?'🚩':'❌',`Return marked as ${status}.`);
+}
+
+function deleteRecord(id){
+  if(!confirm('Delete this return? This cannot be undone.'))return;
+  Store.delete(id);loadData();showToast('🗑','Record deleted.');
+}
+
+/* ── EXPORT CSV ── */
+function exportCSV(){
+  const data=filteredData.length?filteredData:allData;
+  if(!data.length){showToast('ℹ️','No data to export.');return}
+  const cols=['id','firstName','lastName','pan','email','mobile','itrType','regime','grossSalary','otherIncome','deductions','nti','totalTaxLiability','totalPaid','tdsEmployer','tdsOther','status','filedAt','blockNum','cert'];
+  const rows=[cols.join(','),...data.map(r=>cols.map(c=>{const v=r[c]??'';return typeof v==='string'&&v.includes(',')?`"${v}"`:v}).join(','))];
+  const blob=new Blob([rows.join('\n')],{type:'text/csv'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='chaintax-returns-'+Date.now()+'.csv';a.click();
+  showToast('⬇','CSV downloaded.');
+}
+
+function exportSinglePDF(id){showToast('🖨','Opening print view for record '+id+'…');setTimeout(()=>window.print(),400)}
+
+/* ── SEED / CLEAR ── */
+function seedDemo(){Store.seed()}
+function clearAll(){if(!confirm('Clear ALL tax return data? This cannot be undone.'))return;localStorage.removeItem('chaintax_returns');loadData();showToast('🗑','All data cleared.')}
+
+/* ── INIT ── */
+loadData();
+// Auto-refresh every 5s to pick up new submissions
+setInterval(loadData,5000);
+</script>
+</body>
+</html>

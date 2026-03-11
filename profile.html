@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ChainTax — My Profile</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Mono:wght@400;500;600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet"/>
+  <style>
+    :root{
+      --navy:#080c18;--navy-mid:#0d1422;--navy-card:#101828;--navy-card2:#131f30;
+      --navy-border:#1c2d45;--navy-border2:#243550;
+      --teal:#00c9a7;--teal-dim:rgba(0,201,167,.10);--teal-glow:rgba(0,201,167,.18);
+      --gold:#f5c842;--gold-dim:rgba(245,200,66,.12);
+      --red:#ff5370;--red-dim:rgba(255,83,112,.12);
+      --blue:#4f8ef7;--blue-dim:rgba(79,142,247,.10);
+      --green:#40c97a;--green-dim:rgba(64,201,122,.10);
+      --text:#dce6f5;--text-muted:#6e86a4;--text-dim:#304560;
+      --mono:'IBM Plex Mono',monospace;--serif:'DM Serif Display',serif;--sans:'DM Sans',sans-serif;
+    }
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth}
+    body{background:var(--navy);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.6;min-height:100vh}
+    body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,201,167,.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,201,167,.03) 1px,transparent 1px);background-size:44px 44px;pointer-events:none;z-index:0}
+
+    /* TOPBAR */
+    .topbar{position:sticky;top:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:0 36px;height:62px;background:rgba(8,12,24,.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--navy-border)}
+    .topbar-left{display:flex;align-items:center;gap:18px}
+    .logo-pill{display:flex;align-items:center;gap:9px;text-decoration:none}
+    .logo-box{width:32px;height:32px;border-radius:7px;background:var(--teal);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:12px;font-weight:600;color:var(--navy)}
+    .logo-text{font-family:var(--serif);font-size:18px;color:var(--text)}
+    .logo-text span{color:var(--teal)}
+    .breadcrumb{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;color:var(--text-dim)}
+    .breadcrumb a{color:var(--text-dim);text-decoration:none}.breadcrumb a:hover{color:var(--teal)}
+    .breadcrumb .cur{color:var(--teal)}
+    .topbar-right{display:flex;align-items:center;gap:12px}
+    .sess{display:flex;align-items:center;gap:7px;font-family:var(--mono);font-size:11px;color:var(--text-muted)}
+    .sess-dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 2s infinite}
+    @keyframes blink{0%,100%{opacity:1}50%{opacity:.4}}
+    .btn{padding:8px 18px;border-radius:7px;font-family:var(--sans);font-size:13px;cursor:pointer;transition:all .2s;border:none;font-weight:500}
+    .btn-ghost{background:transparent;border:1px solid var(--navy-border);color:var(--text-muted)}.btn-ghost:hover{border-color:var(--teal);color:var(--teal)}
+    .btn-teal{background:var(--teal);color:var(--navy)}.btn-teal:hover{background:#00ddb8;box-shadow:0 0 18px rgba(0,201,167,.3)}
+
+    /* PAGE LAYOUT */
+    .page-wrap{position:relative;z-index:1;display:grid;grid-template-columns:260px 1fr;min-height:calc(100vh - 62px)}
+
+    /* SIDEBAR */
+    .sidebar{border-right:1px solid var(--navy-border);padding:28px 18px;position:sticky;top:62px;height:calc(100vh - 62px);overflow-y:auto;display:flex;flex-direction:column;gap:24px}
+    
+    /* AVATAR */
+    .avatar-block{display:flex;flex-direction:column;align-items:center;gap:12px;padding:20px 16px;background:var(--navy-card);border:1px solid var(--navy-border);border-radius:14px}
+    .avatar{width:72px;height:72px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--blue));display:flex;align-items:center;justify-content:center;font-family:var(--serif);font-size:26px;color:var(--navy);font-weight:700;position:relative}
+    .avatar-ring{position:absolute;inset:-3px;border-radius:50%;border:2px solid var(--teal);opacity:.4}
+    .av-name{font-family:var(--serif);font-size:17px;text-align:center}
+    .av-pan{font-family:var(--mono);font-size:10px;color:var(--text-muted);letter-spacing:.08em}
+    .av-email{font-size:12px;color:var(--text-dim);text-align:center}
+
+    /* SIDE NAV */
+    .sb-title{font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:.14em;color:var(--text-dim);padding:0 8px}
+    .sb-nav{display:flex;flex-direction:column;gap:2px}
+    .nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:7px;cursor:pointer;transition:all .2s;font-size:13px;color:var(--text-muted);border:1px solid transparent;text-decoration:none}
+    .nav-item:hover{background:var(--navy-card);color:var(--text)}
+    .nav-item.active{background:var(--teal-dim);border-color:rgba(0,201,167,.2);color:var(--teal)}
+    .nav-item .icon{font-size:15px;width:18px;text-align:center;flex-shrink:0}
+
+    /* MAIN */
+    .main{padding:36px 40px;overflow-y:auto}
+    .sec-tag{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.13em;color:var(--teal);margin-bottom:6px;display:flex;align-items:center;gap:8px}
+    .sec-tag::before{content:'';display:block;width:14px;height:1px;background:var(--teal)}
+    .sec-h{font-family:var(--serif);font-size:26px;line-height:1.15}
+    .sec-sub{font-size:13px;color:var(--text-muted);font-weight:300;margin-top:4px}
+    .page-head{margin-bottom:28px}
+
+    /* CARD */
+    .card{background:var(--navy-card);border:1px solid var(--navy-border);border-radius:14px;margin-bottom:20px;overflow:hidden}
+    .card-head{display:flex;align-items:center;justify-content:space-between;padding:14px 22px;border-bottom:1px solid var(--navy-border);background:var(--navy-mid)}
+    .card-title{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:500}
+    .c-icon{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:14px}
+    .card-body{padding:22px}
+
+    /* STATUS BANNER */
+    .status-banner{border-radius:14px;padding:24px 28px;margin-bottom:20px;display:flex;align-items:center;gap:20px;position:relative;overflow:hidden;border:1px solid}
+    .status-banner::before{content:'';position:absolute;right:-20px;top:-20px;width:120px;height:120px;border-radius:50%;opacity:.08}
+    .sb-correct{background:rgba(64,201,122,.08);border-color:rgba(64,201,122,.3)}
+    .sb-correct::before{background:var(--green)}
+    .sb-incorrect{background:rgba(255,83,112,.08);border-color:rgba(255,83,112,.3)}
+    .sb-incorrect::before{background:var(--red)}
+    .sb-flagged{background:rgba(245,200,66,.08);border-color:rgba(245,200,66,.3)}
+    .sb-flagged::before{background:var(--gold)}
+    .sb-pending{background:rgba(79,142,247,.08);border-color:rgba(79,142,247,.3)}
+    .sb-pending::before{background:var(--blue)}
+    .sb-icon{font-size:36px;flex-shrink:0}
+    .sb-info{flex:1}
+    .sb-label{font-family:var(--serif);font-size:20px;margin-bottom:2px}
+    .sb-desc{font-size:13px;font-weight:300;opacity:.8}
+    .sb-badge{padding:5px 14px;border-radius:100px;font-family:var(--mono);font-size:11px;font-weight:600;flex-shrink:0}
+    .sbb-correct{background:var(--green-dim);color:var(--green);border:1px solid rgba(64,201,122,.3)}
+    .sbb-incorrect{background:var(--red-dim);color:var(--red);border:1px solid rgba(255,83,112,.3)}
+    .sbb-flagged{background:var(--gold-dim);color:var(--gold);border:1px solid rgba(245,200,66,.3)}
+    .sbb-pending{background:var(--blue-dim);color:var(--blue);border:1px solid rgba(79,142,247,.3)}
+
+    /* FILING CARDS GRID */
+    .filings-grid{display:flex;flex-direction:column;gap:14px}
+    .filing-card{background:var(--navy-mid);border:1px solid var(--navy-border);border-radius:12px;padding:18px 20px;display:flex;align-items:center;gap:16px;cursor:pointer;transition:all .25s;position:relative;overflow:hidden}
+    .filing-card::after{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;border-radius:3px 0 0 3px}
+    .filing-card.fc-correct::after{background:var(--green)}
+    .filing-card.fc-incorrect::after{background:var(--red)}
+    .filing-card.fc-flagged::after{background:var(--gold)}
+    .filing-card.fc-pending::after{background:var(--blue)}
+    .filing-card:hover{border-color:var(--navy-border2);background:var(--navy-card2);transform:translateX(3px)}
+    .fc-icon-wrap{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+    .fci-correct{background:var(--green-dim)}
+    .fci-incorrect{background:var(--red-dim)}
+    .fci-flagged{background:var(--gold-dim)}
+    .fci-pending{background:var(--blue-dim)}
+    .fc-main{flex:1}
+    .fc-id{font-family:var(--mono);font-size:10px;color:var(--text-dim);margin-bottom:2px}
+    .fc-title{font-size:14px;font-weight:500;margin-bottom:2px}
+    .fc-meta{font-size:12px;color:var(--text-muted);font-weight:300}
+    .fc-right{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+    .badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:100px;font-family:var(--mono);font-size:10px;font-weight:600}
+    .b-green{background:var(--green-dim);color:var(--green);border:1px solid rgba(64,201,122,.2)}
+    .b-red{background:var(--red-dim);color:var(--red);border:1px solid rgba(255,83,112,.2)}
+    .b-gold{background:var(--gold-dim);color:var(--gold);border:1px solid rgba(245,200,66,.2)}
+    .b-blue{background:var(--blue-dim);color:var(--blue);border:1px solid rgba(79,142,247,.2)}
+    .fc-amount{font-family:var(--mono);font-size:12px;color:var(--text-muted)}
+
+    /* DETAIL PANEL (slide-in) */
+    .detail-overlay{display:none;position:fixed;inset:0;background:rgba(8,12,24,.75);backdrop-filter:blur(8px);z-index:200;align-items:center;justify-content:flex-end}
+    .detail-overlay.show{display:flex}
+    .detail-panel{background:var(--navy-card);border-left:1px solid var(--navy-border);width:460px;height:100vh;overflow-y:auto;animation:slideIn .3s ease;display:flex;flex-direction:column}
+    @keyframes slideIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
+    .dp-head{padding:22px 24px;border-bottom:1px solid var(--navy-border);background:var(--navy-mid);display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-shrink:0}
+    .dp-close{width:30px;height:30px;border-radius:7px;background:var(--navy);border:1px solid var(--navy-border);color:var(--text-muted);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;transition:all .2s}
+    .dp-close:hover{border-color:var(--red);color:var(--red)}
+    .dp-body{padding:24px;flex:1}
+    
+    /* STATUS TIMELINE */
+    .timeline{display:flex;flex-direction:column;gap:0}
+    .tl-step{display:flex;gap:14px;padding-bottom:20px;position:relative}
+    .tl-step:last-child{padding-bottom:0}
+    .tl-left{display:flex;flex-direction:column;align-items:center;gap:0}
+    .tl-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;border:2px solid}
+    .tl-dot.done{background:var(--teal-dim);border-color:var(--teal);color:var(--teal)}
+    .tl-dot.active-correct{background:var(--green-dim);border-color:var(--green);color:var(--green)}
+    .tl-dot.active-incorrect{background:var(--red-dim);border-color:var(--red);color:var(--red)}
+    .tl-dot.active-flagged{background:var(--gold-dim);border-color:var(--gold);color:var(--gold)}
+    .tl-dot.active-pending{background:var(--blue-dim);border-color:var(--blue);color:var(--blue)}
+    .tl-dot.future{background:transparent;border-color:var(--navy-border2);color:var(--text-dim)}
+    .tl-line{width:2px;flex:1;background:var(--navy-border);margin:3px 0}
+    .tl-line.done{background:var(--teal)}
+    .tl-content{padding-top:3px;flex:1}
+    .tl-label{font-size:13px;font-weight:500;margin-bottom:1px}
+    .tl-time{font-family:var(--mono);font-size:10px;color:var(--text-dim)}
+    .tl-note{font-size:12px;color:var(--text-muted);font-weight:300;margin-top:4px;padding:8px 12px;background:var(--navy);border-radius:6px;border:1px solid var(--navy-border)}
+
+    /* DETAIL ROWS */
+    .d-section-title{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--text-dim);margin:20px 0 10px}
+    .d-row{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid rgba(28,45,69,.5)}
+    .d-row:last-child{border-bottom:none}
+    .d-lbl{font-size:13px;color:var(--text-muted);font-weight:300}
+    .d-val{font-family:var(--mono);font-size:12px;font-weight:500}
+    .hash-box{padding:12px 14px;background:var(--navy);border:1px solid rgba(0,201,167,.15);border-radius:8px;margin-top:10px}
+    .hash-lbl{font-family:var(--mono);font-size:9px;color:var(--text-dim);margin-bottom:4px;text-transform:uppercase;letter-spacing:.1em}
+    .hash-val{font-family:var(--mono);font-size:10px;color:var(--teal);word-break:break-all;line-height:1.5}
+
+    /* SUMMARY STATS */
+    .stat-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:20px}
+    .stat-box{background:var(--navy-card);border:1px solid var(--navy-border);border-radius:10px;padding:14px 16px;text-align:center}
+    .stat-num{font-family:var(--serif);font-size:22px;margin-bottom:2px}
+    .stat-lbl{font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:var(--text-dim)}
+
+    /* NO DATA */
+    .empty-state{text-align:center;padding:60px 20px;color:var(--text-muted)}
+    .empty-icon{font-size:40px;margin-bottom:14px;opacity:.5}
+    .empty-title{font-family:var(--serif);font-size:20px;color:var(--text);margin-bottom:6px}
+    .empty-sub{font-size:13px;font-weight:300}
+
+    /* TOAST */
+    .toast{position:fixed;bottom:24px;right:24px;background:var(--navy-card);border:1px solid var(--navy-border);border-radius:10px;padding:13px 18px;display:flex;align-items:center;gap:10px;font-size:13px;z-index:500;box-shadow:0 8px 32px rgba(0,0,0,.5);animation:fadeUp .3s ease;max-width:340px}
+    .toast.hide{display:none}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+    /* TABS */
+    .tabs{display:flex;gap:4px;margin-bottom:18px;background:var(--navy-card);border:1px solid var(--navy-border);border-radius:9px;padding:4px}
+    .tab{padding:7px 16px;border-radius:6px;font-size:13px;font-weight:500;cursor:pointer;transition:all .2s;color:var(--text-muted);border:none;background:transparent;font-family:var(--sans)}
+    .tab.active{background:var(--teal-dim);color:var(--teal);border:1px solid rgba(0,201,167,.2)}
+    .tab:hover:not(.active){color:var(--text)}
+
+    /* PROFILE FIELDS */
+    .pf-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .pf-field{display:flex;flex-direction:column;gap:5px}
+    .pf-label{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--text-dim)}
+    .pf-value{font-size:14px;font-weight:400;color:var(--text)}
+    .pf-value.mono{font-family:var(--mono);font-size:12px;color:var(--teal)}
+
+    @media(max-width:900px){.page-wrap{grid-template-columns:1fr}.sidebar{display:none}.main{padding:20px 18px}}
+    @media(max-width:600px){.detail-panel{width:100vw}.stat-row{grid-template-columns:1fr 1fr}.pf-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <div class="topbar-left">
+    <a class="logo-pill" href="blockchain-tax-system.html">
+      <div class="logo-box">CT</div>
+      <span class="logo-text">Chain<span>Tax</span></span>
+    </a>
+    <div class="breadcrumb">
+      <a href="blockchain-tax-system.html">Home</a>
+      <span>/</span>
+      <span class="cur">My Profile</span>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="sess"><div class="sess-dot"></div><span id="topbar-name">Loading...</span></div>
+    <a href="new-tax-return.html"><button class="btn btn-teal">+ New Filing</button></a>
+    <button class="btn btn-ghost" onclick="logout()">Logout</button>
+  </div>
+</header>
+
+<div class="page-wrap">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="avatar-block">
+      <div class="avatar">
+        <div class="avatar-ring"></div>
+        <span id="av-initials">?</span>
+      </div>
+      <div class="av-name" id="av-name">—</div>
+      <div class="av-pan" id="av-pan">PAN: —</div>
+      <div class="av-email" id="av-email">—</div>
+    </div>
+
+    <div>
+      <div class="sb-title" style="margin-bottom:10px">Navigation</div>
+      <nav class="sb-nav">
+        <a class="nav-item active" href="profile.html"><span class="icon">👤</span>My Profile</a>
+        <a class="nav-item" href="new-tax-return.html"><span class="icon">📄</span>New Filing</a>
+        <a class="nav-item" href="blockchain-tax-system.html"><span class="icon">🏠</span>Home</a>
+      </nav>
+    </div>
+
+    <div style="margin-top:auto">
+      <div class="sb-title" style="margin-bottom:10px">Filing Summary</div>
+      <div style="background:var(--navy-card);border:1px solid var(--navy-border);border-radius:10px;padding:14px">
+        <div class="d-row"><span class="d-lbl">Total Filings</span><span class="d-val" id="sb-total">0</span></div>
+        <div class="d-row"><span class="d-lbl" style="color:var(--green)">✓ Correct</span><span class="d-val" style="color:var(--green)" id="sb-correct">0</span></div>
+        <div class="d-row"><span class="d-lbl" style="color:var(--red)">✗ Incorrect</span><span class="d-val" style="color:var(--red)" id="sb-incorrect">0</span></div>
+        <div class="d-row"><span class="d-lbl" style="color:var(--gold)">🚩 Flagged</span><span class="d-val" style="color:var(--gold)" id="sb-flagged">0</span></div>
+        <div class="d-row" style="border-bottom:none"><span class="d-lbl" style="color:var(--blue)">⏳ Pending</span><span class="d-val" style="color:var(--blue)" id="sb-pending">0</span></div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <div class="page-head">
+      <div class="sec-tag">Account</div>
+      <div class="sec-h">My Profile</div>
+      <div class="sec-sub">View your personal details and track the status of all tax filings</div>
+    </div>
+
+    <!-- TABS -->
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('filings',this)">📋 My Filings</button>
+      <button class="tab" onclick="switchTab('personal',this)">👤 Personal Info</button>
+    </div>
+
+    <!-- FILINGS TAB -->
+    <div id="tab-filings">
+
+      <!-- LATEST STATUS BANNER -->
+      <div id="latest-banner"></div>
+
+      <!-- STATS ROW -->
+      <div class="stat-row">
+        <div class="stat-box"><div class="stat-num" id="st-total" style="color:var(--teal)">0</div><div class="stat-lbl">Total Filed</div></div>
+        <div class="stat-box"><div class="stat-num" id="st-correct" style="color:var(--green)">0</div><div class="stat-lbl">Correct</div></div>
+        <div class="stat-box"><div class="stat-num" id="st-issues" style="color:var(--red)">0</div><div class="stat-lbl">Need Attention</div></div>
+      </div>
+
+      <!-- FILTER ROW -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+        <div style="font-size:13px;color:var(--text-muted)">All tax return filings for your account</div>
+        <select id="status-filter" onchange="renderFilings()" style="background:var(--navy-card);border:1px solid var(--navy-border);border-radius:7px;padding:7px 12px;color:var(--text);font-family:var(--sans);font-size:12px;outline:none;cursor:pointer">
+          <option value="all">All Status</option>
+          <option value="correct">✓ Correct</option>
+          <option value="incorrect">✗ Incorrect</option>
+          <option value="flagged">🚩 Flagged</option>
+          <option value="pending">⏳ Pending</option>
+        </select>
+      </div>
+
+      <!-- FILINGS LIST -->
+      <div class="filings-grid" id="filings-list"></div>
+
+    </div>
+
+    <!-- PERSONAL INFO TAB -->
+    <div id="tab-personal" style="display:none">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title"><div class="c-icon" style="background:var(--teal-dim);font-size:14px">👤</div>Personal Details</div>
+        </div>
+        <div class="card-body">
+          <div class="pf-grid" id="personal-grid">
+            <div class="pf-field"><div class="pf-label">Full Name</div><div class="pf-value" id="pf-name">—</div></div>
+            <div class="pf-field"><div class="pf-label">PAN Number</div><div class="pf-value mono" id="pf-pan">—</div></div>
+            <div class="pf-field"><div class="pf-label">Email</div><div class="pf-value" id="pf-email">—</div></div>
+            <div class="pf-field"><div class="pf-label">Mobile</div><div class="pf-value mono" id="pf-mobile">—</div></div>
+            <div class="pf-field"><div class="pf-label">Assessment Year</div><div class="pf-value" id="pf-ay">—</div></div>
+            <div class="pf-field"><div class="pf-label">Employer</div><div class="pf-value" id="pf-employer">—</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title"><div class="c-icon" style="background:var(--blue-dim);font-size:14px">⚙️</div>Account Settings</div>
+        </div>
+        <div class="card-body">
+          <div style="display:flex;flex-direction:column;gap:14px">
+            <div class="d-row"><span class="d-lbl">Registered Since</span><span class="d-val" id="pf-since">—</span></div>
+            <div class="d-row"><span class="d-lbl">Tax Regime</span><span class="d-val" id="pf-regime">—</span></div>
+            <div class="d-row" style="border-bottom:none"><span class="d-lbl">Filing Method</span><span class="d-val">Blockchain (ChainTax)</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- DETAIL SLIDE-IN PANEL -->
+<div class="detail-overlay" id="detail-overlay" onclick="closeDetail(event)">
+  <div class="detail-panel" id="detail-panel">
+    <div class="dp-head">
+      <div>
+        <div id="dp-id" style="font-family:var(--mono);font-size:10px;color:var(--text-dim);margin-bottom:4px"></div>
+        <div id="dp-title" style="font-family:var(--serif);font-size:20px"></div>
+        <div id="dp-subtitle" style="font-size:13px;color:var(--text-muted);font-weight:300;margin-top:2px"></div>
+      </div>
+      <button class="dp-close" onclick="closeDetail()">✕</button>
+    </div>
+    <div class="dp-body" id="dp-body"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast hide" id="toast">
+  <span id="toast-icon"></span>
+  <span id="toast-msg"></span>
+</div>
+
+<script>
+  // ── KEY CONSTANTS (must match login.html and admin.html) ──
+  const RETURNS_KEY = 'chaintax_returns';   // used by admin.html & new-tax-return.html
+  const SESSION_KEY = 'ct_session';         // used by login.html
+
+  // ── SESSION HELPERS ──
+  function getSession() {
+    try { return JSON.parse(localStorage.getItem(SESSION_KEY) || 'null'); } catch { return null; }
+  }
+
+  function getReturns() {
+    try { return JSON.parse(localStorage.getItem(RETURNS_KEY) || '[]'); } catch { return []; }
+  }
+
+  function logout() {
+    localStorage.removeItem(SESSION_KEY);
+    window.location.href = 'login.html';
+  }
+
+  // ── GUARD: redirect to login if no active session ──
+  (function checkAuth() {
+    const session = getSession();
+    if (!session) {
+      window.location.href = 'login.html';
+    }
+    // Admins shouldn't use this page — send them to admin panel
+    if (session && session.role === 'admin') {
+      window.location.href = 'admin.html';
+    }
+  })();
+
+  function showToast(icon, msg) {
+    const t = document.getElementById('toast');
+    document.getElementById('toast-icon').textContent = icon;
+    document.getElementById('toast-msg').textContent = msg;
+    t.classList.remove('hide');
+    setTimeout(() => t.classList.add('hide'), 3200);
+  }
+
+  function switchTab(name, btn) {
+    document.getElementById('tab-filings').style.display = name === 'filings' ? '' : 'none';
+    document.getElementById('tab-personal').style.display = name === 'personal' ? '' : 'none';
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function timeAgo(iso) {
+    if (!iso) return '—';
+    const s = Math.floor((Date.now() - new Date(iso)) / 1000);
+    if (s < 60) return 'just now';
+    if (s < 3600) return Math.floor(s/60) + 'm ago';
+    if (s < 86400) return Math.floor(s/3600) + 'h ago';
+    return Math.floor(s/86400) + 'd ago';
+  }
+
+  function formatDate(iso) {
+    if (!iso) return '—';
+    return new Date(iso).toLocaleDateString('en-IN', {day:'2-digit', month:'short', year:'numeric'});
+  }
+
+  function fmtINR(n) {
+    if (!n && n !== 0) return '—';
+    return '₹' + Number(n).toLocaleString('en-IN');
+  }
+
+  const statusConfig = {
+    correct:   { icon:'✅', label:'Correct',   cls:'fc-correct',   icoCls:'fci-correct',   badgeCls:'b-green', bannerCls:'sb-correct',   bbCls:'sbb-correct',   color:'var(--green)', tlCls:'active-correct',   desc:'Your tax return has been reviewed and verified. Everything looks good — no issues found.' },
+    incorrect: { icon:'❌', label:'Incorrect',  cls:'fc-incorrect',  icoCls:'fci-incorrect',  badgeCls:'b-red',   bannerCls:'sb-incorrect',  bbCls:'sbb-incorrect',  color:'var(--red)',   tlCls:'active-incorrect',  desc:'Issues were found in your tax return. Please review the admin notes and file a revised return.' },
+    flagged:   { icon:'🚩', label:'Flagged',   cls:'fc-flagged',   icoCls:'fci-flagged',   badgeCls:'b-gold',  bannerCls:'sb-flagged',   bbCls:'sbb-flagged',   color:'var(--gold)',  tlCls:'active-flagged',   desc:'Your return has been flagged for further review. An admin will verify your documents shortly.' },
+    pending:   { icon:'⏳', label:'Pending',   cls:'fc-pending',   icoCls:'fci-pending',   badgeCls:'b-blue',  bannerCls:'sb-pending',   bbCls:'sbb-pending',   color:'var(--blue)',  tlCls:'active-pending',   desc:'Your return has been submitted and is currently under review by the tax authority.' },
+  };
+
+  // ── GET FILINGS BELONGING TO CURRENT USER ──
+  // Matches by email (from ct_session) or PAN if available
+  function getUserFilings() {
+    const session = getSession();
+    if (!session) return [];
+    const all = getReturns();
+
+    return all.filter(r => {
+      // Match email
+      if (session.email && r.email && r.email.toLowerCase() === session.email.toLowerCase()) return true;
+      // Match PAN (stored in session during registration)
+      if (session.pan && r.pan && r.pan.toUpperCase() === (session.pan || '').toUpperCase()) return true;
+      return false;
+    });
+  }
+
+  function renderLatestBanner(filings) {
+    const el = document.getElementById('latest-banner');
+    if (!filings.length) { el.innerHTML = ''; return; }
+    const latest = filings[0];
+    const st = latest.status || 'pending';
+    const cfg = statusConfig[st] || statusConfig.pending;
+    el.innerHTML = `
+      <div class="status-banner ${cfg.bannerCls}">
+        <div class="sb-icon">${cfg.icon}</div>
+        <div class="sb-info">
+          <div class="sb-label">Latest Filing Status</div>
+          <div class="sb-desc">${cfg.desc}</div>
+          <div style="font-family:var(--mono);font-size:10px;color:var(--text-dim);margin-top:6px">${latest.id || ''} · Filed ${timeAgo(latest.filedAt)}</div>
+        </div>
+        <div class="sb-badge ${cfg.bbCls}">${cfg.icon} ${cfg.label}</div>
+      </div>`;
+  }
+
+  function renderFilings() {
+    const filter = document.getElementById('status-filter').value;
+    let filings = getUserFilings();
+    if (filter !== 'all') filings = filings.filter(r => (r.status || 'pending') === filter);
+
+    const el = document.getElementById('filings-list');
+    if (!filings.length) {
+      el.innerHTML = `<div class="empty-state">
+        <div class="empty-icon">📭</div>
+        <div class="empty-title">No filings found</div>
+        <div class="empty-sub">${filter === 'all' ? 'You have not filed any tax returns yet.' : 'No returns with this status.'}</div>
+        ${filter === 'all' ? `<a href="new-tax-return.html"><button class="btn btn-teal" style="margin-top:18px">+ File New Return</button></a>` : ''}
+      </div>`;
+      return;
+    }
+
+    el.innerHTML = filings.map(r => {
+      const st = r.status || 'pending';
+      const cfg = statusConfig[st] || statusConfig.pending;
+      return `
+      <div class="filing-card ${cfg.cls}" onclick="openDetail('${r.id}')">
+        <div class="fc-icon-wrap ${cfg.icoCls}">${cfg.icon}</div>
+        <div class="fc-main">
+          <div class="fc-id">${r.id || '—'} · ${r.assessmentYear || '—'}</div>
+          <div class="fc-title">${r.itrType || 'Tax Return'}</div>
+          <div class="fc-meta">Filed ${timeAgo(r.filedAt)} · ${r.employerName || '—'}</div>
+        </div>
+        <div class="fc-right">
+          <span class="badge ${cfg.badgeCls}">${cfg.icon} ${cfg.label}</span>
+          <span class="fc-amount">${fmtINR(r.totalTaxLiability)}</span>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function openDetail(id) {
+    const r = getReturns().find(x => x.id === id);
+    if (!r) return;
+    const st = r.status || 'pending';
+    const cfg = statusConfig[st] || statusConfig.pending;
+
+    document.getElementById('dp-id').textContent = r.id;
+    document.getElementById('dp-title').textContent = `${r.firstName || ''} ${r.lastName || ''} — ${r.itrType || 'Return'}`;
+    document.getElementById('dp-subtitle').innerHTML = `<span class="badge ${cfg.badgeCls}">${cfg.icon} ${cfg.label}</span>`;
+
+    const reviewed = r.reviewedAt ? formatDate(r.reviewedAt) : null;
+
+    document.getElementById('dp-body').innerHTML = `
+      <div class="d-section-title">Filing Status Timeline</div>
+      <div class="timeline">
+        <div class="tl-step">
+          <div class="tl-left"><div class="tl-dot done">✓</div><div class="tl-line done"></div></div>
+          <div class="tl-content"><div class="tl-label">Return Submitted</div><div class="tl-time">${formatDate(r.filedAt)}</div></div>
+        </div>
+        <div class="tl-step">
+          <div class="tl-left"><div class="tl-dot done">✓</div><div class="tl-line done"></div></div>
+          <div class="tl-content"><div class="tl-label">Recorded on Blockchain</div><div class="tl-time">Block #${r.blockNum || '—'}</div></div>
+        </div>
+        <div class="tl-step">
+          <div class="tl-left"><div class="tl-dot ${reviewed ? cfg.tlCls : 'active-pending'}">${reviewed ? cfg.icon : '⏳'}</div><div class="tl-line ${reviewed ? 'done' : ''}"></div></div>
+          <div class="tl-content">
+            <div class="tl-label" style="color:${cfg.color}">Review: ${cfg.label}</div>
+            <div class="tl-time">${reviewed ? 'Reviewed on ' + reviewed : 'Awaiting review'}</div>
+            ${r.adminNote ? `<div class="tl-note">📝 Admin note: ${r.adminNote}</div>` : ''}
+          </div>
+        </div>
+        <div class="tl-step">
+          <div class="tl-left"><div class="tl-dot ${st === 'correct' ? 'done' : 'future'}">${st === 'correct' ? '✓' : '○'}</div></div>
+          <div class="tl-content"><div class="tl-label" style="color:${st === 'correct' ? 'var(--green)' : 'var(--text-dim)'}">Processing Complete</div><div class="tl-time">${st === 'correct' ? 'Filing accepted' : 'Pending review outcome'}</div></div>
+        </div>
+      </div>
+
+      <div class="d-section-title">Financial Summary</div>
+      <div class="d-row"><span class="d-lbl">Gross Salary</span><span class="d-val">${fmtINR(r.grossSalary)}</span></div>
+      <div class="d-row"><span class="d-lbl">Other Income</span><span class="d-val">${fmtINR(r.otherIncome)}</span></div>
+      <div class="d-row"><span class="d-lbl">Deductions</span><span class="d-val">${fmtINR(r.deductions)}</span></div>
+      <div class="d-row"><span class="d-lbl">Net Taxable Income</span><span class="d-val" style="color:var(--teal)">${fmtINR(r.nti)}</span></div>
+      <div class="d-row"><span class="d-lbl">Total Tax Liability</span><span class="d-val">${fmtINR(r.totalTaxLiability)}</span></div>
+      <div class="d-row"><span class="d-lbl">TDS (Employer)</span><span class="d-val">${fmtINR(r.tdsEmployer)}</span></div>
+      <div class="d-row"><span class="d-lbl">Total Tax Paid</span><span class="d-val">${fmtINR(r.totalPaid)}</span></div>
+
+      <div class="d-section-title">Filing Details</div>
+      <div class="d-row"><span class="d-lbl">Assessment Year</span><span class="d-val">${r.assessmentYear || '—'}</span></div>
+      <div class="d-row"><span class="d-lbl">ITR Type</span><span class="d-val">${r.itrType || '—'}</span></div>
+      <div class="d-row"><span class="d-lbl">Tax Regime</span><span class="d-val">${r.regime ? r.regime.charAt(0).toUpperCase() + r.regime.slice(1) : '—'}</span></div>
+      <div class="d-row"><span class="d-lbl">Certificate</span><span class="d-val" style="color:var(--teal)">${r.cert || '—'}</span></div>
+
+      <div class="d-section-title">Blockchain Record</div>
+      <div class="hash-box">
+        <div class="hash-lbl">Block Number</div>
+        <div class="hash-val" style="color:var(--blue);margin-bottom:10px">#${r.blockNum || '—'}</div>
+        <div class="hash-lbl">Block Hash</div>
+        <div class="hash-val">${r.blockHash || '—'}</div>
+      </div>
+
+      <div style="margin-top:20px;display:flex;gap:10px">
+        ${st === 'incorrect' || st === 'flagged' ? `<a href="new-tax-return.html" style="flex:1"><button class="btn btn-teal" style="width:100%;font-size:13px">📄 File Revised Return</button></a>` : ''}
+        <button class="btn btn-ghost" style="flex:1;font-size:13px" onclick="closeDetail()">Close</button>
+      </div>
+    `;
+
+    document.getElementById('detail-overlay').classList.add('show');
+  }
+
+  function closeDetail(e) {
+    if (e && e.target !== document.getElementById('detail-overlay')) return;
+    document.getElementById('detail-overlay').classList.remove('show');
+  }
+
+  function loadProfile() {
+    const session = getSession();
+    if (!session) return;
+
+    const filings = getUserFilings();
+
+    // Build user info from session + latest filing
+    let info = { ...session };
+    if (filings.length) {
+      const f = filings[0];
+      if (!info.name) info.name = `${f.firstName || ''} ${f.lastName || ''}`.trim();
+      // Prefer session name if firstName/lastName available
+      if (session.firstName) info.name = `${session.firstName} ${session.lastName || ''}`.trim();
+      if (!info.pan) info.pan = f.pan;
+      if (!info.email) info.email = f.email;
+      if (!info.mobile) info.mobile = f.mobile;
+      if (!info.employer) info.employer = f.employerName;
+      if (!info.regime) info.regime = f.regime;
+      if (!info.ay) info.ay = f.assessmentYear;
+    } else {
+      // Derive name from session fields if available
+      if (session.firstName) info.name = `${session.firstName} ${session.lastName || ''}`.trim();
+    }
+
+    const displayName = info.name || info.email || 'User';
+    const initials = displayName !== info.email
+      ? displayName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase()
+      : (info.email || '?')[0].toUpperCase();
+
+    // Topbar & sidebar avatar
+    document.getElementById('topbar-name').textContent = displayName;
+    document.getElementById('av-initials').textContent = initials;
+    document.getElementById('av-name').textContent = displayName;
+    document.getElementById('av-pan').textContent = 'PAN: ' + (info.pan || '—');
+    document.getElementById('av-email').textContent = info.email || '—';
+
+    // Personal tab
+    document.getElementById('pf-name').textContent = displayName;
+    document.getElementById('pf-pan').textContent = info.pan || '—';
+    document.getElementById('pf-email').textContent = info.email || '—';
+    document.getElementById('pf-mobile').textContent = info.mobile || '—';
+    document.getElementById('pf-ay').textContent = info.ay || '—';
+    document.getElementById('pf-employer').textContent = info.employer || '—';
+    document.getElementById('pf-since').textContent = filings.length ? formatDate(filings[filings.length - 1].filedAt) : formatDate(session.createdAt);
+    document.getElementById('pf-regime').textContent = info.regime ? (info.regime.charAt(0).toUpperCase() + info.regime.slice(1) + ' Regime') : '—';
+
+    // Stats
+    const correct  = filings.filter(r => r.status === 'correct').length;
+    const incorrect = filings.filter(r => r.status === 'incorrect').length;
+    const flagged  = filings.filter(r => r.status === 'flagged').length;
+    const pending  = filings.filter(r => !r.status || r.status === 'pending').length;
+
+    document.getElementById('sb-total').textContent    = filings.length;
+    document.getElementById('sb-correct').textContent  = correct;
+    document.getElementById('sb-incorrect').textContent = incorrect;
+    document.getElementById('sb-flagged').textContent  = flagged;
+    document.getElementById('sb-pending').textContent  = pending;
+
+    document.getElementById('st-total').textContent   = filings.length;
+    document.getElementById('st-correct').textContent = correct;
+    document.getElementById('st-issues').textContent  = incorrect + flagged;
+
+    renderLatestBanner(filings);
+    renderFilings();
+  }
+
+  window.onload = loadProfile;
+</script>
+</body>
+</html>

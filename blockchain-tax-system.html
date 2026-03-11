@@ -1,0 +1,1924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChainTax — Blockchain Tax Filing & Audit System</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Mono:wght@400;500;600&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #0a0e1a;
+      --navy-mid: #0f1628;
+      --navy-card: #131b2e;
+      --navy-border: #1e2d4a;
+      --teal: #00c9a7;
+      --teal-dim: #00a588;
+      --teal-glow: rgba(0,201,167,0.12);
+      --gold: #f0b429;
+      --gold-dim: rgba(240,180,41,0.15);
+      --text: #e8edf7;
+      --text-muted: #7a8fad;
+      --text-dim: #3d5070;
+      --red: #ff4d6d;
+      --blue-accent: #4f8ef7;
+      --mono: 'IBM Plex Mono', monospace;
+      --serif: 'DM Serif Display', serif;
+      --sans: 'DM Sans', sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--navy);
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 16px;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* ─── GRID BACKGROUND ─── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0,201,167,0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,201,167,0.04) 1px, transparent 1px);
+      background-size: 48px 48px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 60px;
+      background: rgba(10,14,26,0.82);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--navy-border);
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+
+    .nav-logo-icon {
+      width: 36px; height: 36px;
+      background: var(--teal);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--mono);
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--navy);
+      letter-spacing: -1px;
+    }
+
+    .nav-logo-text {
+      font-family: var(--serif);
+      font-size: 20px;
+      color: var(--text);
+    }
+
+    .nav-logo-text span { color: var(--teal); }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 36px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--teal); }
+
+    .nav-cta {
+      display: flex;
+      gap: 12px;
+    }
+
+    .btn-ghost {
+      padding: 9px 20px;
+      border: 1px solid var(--navy-border);
+      background: transparent;
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-ghost:hover {
+      border-color: var(--teal);
+      color: var(--teal);
+    }
+
+    .btn-primary {
+      padding: 9px 20px;
+      background: var(--teal);
+      color: var(--navy);
+      font-family: var(--sans);
+      font-size: 14px;
+      font-weight: 500;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-primary:hover {
+      background: #00ddb8;
+      box-shadow: 0 0 20px rgba(0,201,167,0.35);
+    }
+
+    /* ─── HERO ─── */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 120px 60px 80px;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .hero-glow {
+      position: absolute;
+      top: -100px;
+      right: -80px;
+      width: 700px;
+      height: 700px;
+      background: radial-gradient(circle, rgba(0,201,167,0.12) 0%, transparent 65%);
+      pointer-events: none;
+    }
+
+    .hero-glow-2 {
+      position: absolute;
+      bottom: -200px;
+      left: 30%;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(79,142,247,0.08) 0%, transparent 65%);
+      pointer-events: none;
+    }
+
+    .hero-content { max-width: 660px; }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      background: var(--teal-glow);
+      border: 1px solid rgba(0,201,167,0.25);
+      border-radius: 100px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--teal);
+      margin-bottom: 28px;
+    }
+
+    .hero-badge-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--teal);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(0.8); }
+    }
+
+    .hero h1 {
+      font-family: var(--serif);
+      font-size: clamp(42px, 5.5vw, 72px);
+      font-weight: 400;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      margin-bottom: 24px;
+      color: var(--text);
+    }
+
+    .hero h1 em {
+      font-style: italic;
+      color: var(--teal);
+    }
+
+    .hero p {
+      font-size: 17px;
+      color: var(--text-muted);
+      max-width: 520px;
+      margin-bottom: 40px;
+      line-height: 1.7;
+      font-weight: 300;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .btn-large {
+      padding: 14px 32px;
+      font-size: 15px;
+      border-radius: 8px;
+    }
+
+    .hero-note {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    /* ─── HERO CHAIN GRAPHIC ─── */
+    .hero-visual {
+      position: absolute;
+      right: 40px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 480px;
+    }
+
+    .chain-container {
+      position: relative;
+      width: 100%;
+    }
+
+    .chain-block {
+      background: var(--navy-card);
+      border: 1px solid var(--navy-border);
+      border-radius: 12px;
+      padding: 18px 22px;
+      margin-bottom: 12px;
+      position: relative;
+      transition: border-color 0.3s;
+      animation: slideIn 0.6s ease both;
+    }
+
+    .chain-block:nth-child(1) { animation-delay: 0.1s; }
+    .chain-block:nth-child(2) { animation-delay: 0.25s; }
+    .chain-block:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateX(30px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .chain-block:hover { border-color: rgba(0,201,167,0.35); }
+
+    .block-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .block-id {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--teal);
+    }
+
+    .block-status {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: #4caf77;
+    }
+
+    .block-status-dot {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: #4caf77;
+    }
+
+    .block-hash {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-dim);
+      margin-bottom: 8px;
+      word-break: break-all;
+    }
+
+    .block-data {
+      display: flex;
+      gap: 16px;
+    }
+
+    .block-field {
+      flex: 1;
+    }
+
+    .block-field-label {
+      font-size: 10px;
+      color: var(--text-dim);
+      font-family: var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 3px;
+    }
+
+    .block-field-value {
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    .chain-connector {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 2px;
+      margin: -6px 0 6px;
+      position: relative;
+    }
+
+    .chain-connector::before {
+      content: '';
+      position: absolute;
+      left: 40px; right: 40px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--teal), transparent);
+      opacity: 0.4;
+    }
+
+    .chain-connector-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--teal);
+      z-index: 1;
+      animation: chainPulse 2s ease infinite;
+    }
+
+    @keyframes chainPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(0,201,167,0.4); }
+      50% { box-shadow: 0 0 0 8px rgba(0,201,167,0); }
+    }
+
+    /* ─── STATS BAR ─── */
+    .stats-bar {
+      position: relative;
+      z-index: 1;
+      background: var(--navy-card);
+      border-top: 1px solid var(--navy-border);
+      border-bottom: 1px solid var(--navy-border);
+      padding: 28px 60px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    .stat-item {
+      display: flex;
+      flex-direction: column;
+      padding: 0 28px;
+      border-right: 1px solid var(--navy-border);
+    }
+
+    .stat-item:first-child { padding-left: 0; }
+    .stat-item:last-child { border-right: none; }
+
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-dim);
+      font-family: var(--mono);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 6px;
+    }
+
+    .stat-value {
+      font-family: var(--serif);
+      font-size: 32px;
+      color: var(--text);
+      line-height: 1;
+    }
+
+    .stat-value span { color: var(--teal); }
+
+    .stat-change {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: #4caf77;
+      margin-top: 4px;
+    }
+
+    /* ─── SECTIONS ─── */
+    section {
+      position: relative;
+      z-index: 1;
+    }
+
+    .section-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 100px 60px;
+    }
+
+    .section-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--teal);
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .section-label::before {
+      content: '';
+      display: block;
+      width: 24px;
+      height: 1px;
+      background: var(--teal);
+    }
+
+    .section-title {
+      font-family: var(--serif);
+      font-size: clamp(32px, 3.5vw, 48px);
+      font-weight: 400;
+      line-height: 1.12;
+      margin-bottom: 18px;
+    }
+
+    .section-subtitle {
+      color: var(--text-muted);
+      font-size: 16px;
+      font-weight: 300;
+      max-width: 540px;
+      line-height: 1.7;
+    }
+
+    /* ─── FEATURES ─── */
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      background: var(--navy-border);
+      border: 1px solid var(--navy-border);
+      border-radius: 16px;
+      overflow: hidden;
+      margin-top: 60px;
+    }
+
+    .feature-card {
+      background: var(--navy-card);
+      padding: 40px 36px;
+      transition: background 0.3s;
+      cursor: default;
+    }
+
+    .feature-card:hover {
+      background: #162035;
+    }
+
+    .feature-icon {
+      width: 48px; height: 48px;
+      border-radius: 10px;
+      background: var(--teal-glow);
+      border: 1px solid rgba(0,201,167,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      margin-bottom: 22px;
+    }
+
+    .feature-title {
+      font-family: var(--serif);
+      font-size: 20px;
+      margin-bottom: 10px;
+      color: var(--text);
+    }
+
+    .feature-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.65;
+      font-weight: 300;
+    }
+
+    .feature-tag {
+      display: inline-block;
+      margin-top: 16px;
+      padding: 4px 10px;
+      background: rgba(79,142,247,0.1);
+      border: 1px solid rgba(79,142,247,0.2);
+      border-radius: 100px;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--blue-accent);
+      letter-spacing: 0.05em;
+    }
+
+    /* ─── HOW IT WORKS ─── */
+    .how-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+      margin-top: 60px;
+    }
+
+    .steps-list { display: flex; flex-direction: column; gap: 0; }
+
+    .step {
+      display: flex;
+      gap: 22px;
+      padding: 28px 0;
+      border-bottom: 1px solid var(--navy-border);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .step:last-child { border-bottom: none; }
+
+    .step-num {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-dim);
+      min-width: 28px;
+      padding-top: 3px;
+    }
+
+    .step-content {}
+
+    .step-title {
+      font-size: 16px;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 6px;
+      transition: color 0.2s;
+    }
+
+    .step:hover .step-title { color: var(--teal); }
+
+    .step-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      font-weight: 300;
+      line-height: 1.6;
+    }
+
+    .step-active .step-title { color: var(--teal); }
+    .step-active .step-num { color: var(--teal); }
+
+    /* ─── DASHBOARD PREVIEW ─── */
+    .dashboard-preview {
+      background: var(--navy-card);
+      border: 1px solid var(--navy-border);
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .dash-topbar {
+      background: var(--navy-mid);
+      border-bottom: 1px solid var(--navy-border);
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dash-dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+    }
+
+    .dash-url {
+      flex: 1;
+      margin-left: 12px;
+      background: var(--navy-card);
+      border: 1px solid var(--navy-border);
+      border-radius: 4px;
+      padding: 5px 10px;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-dim);
+    }
+
+    .dash-body {
+      padding: 24px;
+    }
+
+    .dash-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .dash-title-sm {
+      font-family: var(--serif);
+      font-size: 18px;
+    }
+
+    .dash-year-badge {
+      background: var(--gold-dim);
+      border: 1px solid rgba(240,180,41,0.25);
+      color: var(--gold);
+      font-family: var(--mono);
+      font-size: 11px;
+      padding: 4px 10px;
+      border-radius: 4px;
+    }
+
+    .dash-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .dash-metric {
+      background: var(--navy);
+      border: 1px solid var(--navy-border);
+      border-radius: 8px;
+      padding: 14px;
+    }
+
+    .dash-metric-label {
+      font-family: var(--mono);
+      font-size: 9px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 6px;
+    }
+
+    .dash-metric-val {
+      font-family: var(--mono);
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .dash-metric-val.green { color: var(--teal); }
+    .dash-metric-val.red { color: var(--red); }
+    .dash-metric-val.gold { color: var(--gold); }
+
+    .dash-txn-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .dash-txn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: var(--navy);
+      border: 1px solid var(--navy-border);
+      border-radius: 6px;
+    }
+
+    .dash-txn-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .txn-icon {
+      width: 28px; height: 28px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+    }
+
+    .txn-id {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .txn-date {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-dim);
+    }
+
+    .txn-amount {
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    /* ─── SECURITY ─── */
+    .security-section { background: var(--navy-mid); }
+
+    .security-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 24px;
+      margin-top: 60px;
+    }
+
+    .security-card {
+      background: var(--navy-card);
+      border: 1px solid var(--navy-border);
+      border-radius: 12px;
+      padding: 32px;
+      display: flex;
+      gap: 20px;
+      transition: border-color 0.3s, transform 0.3s;
+    }
+
+    .security-card:hover {
+      border-color: rgba(0,201,167,0.3);
+      transform: translateY(-2px);
+    }
+
+    .security-icon {
+      font-size: 28px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .security-title {
+      font-size: 16px;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+
+    .security-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      font-weight: 300;
+      line-height: 1.6;
+    }
+
+    .security-highlight {
+      grid-column: span 2;
+      background: linear-gradient(135deg, rgba(0,201,167,0.06), rgba(79,142,247,0.06));
+      border: 1px solid rgba(0,201,167,0.2);
+      border-radius: 12px;
+      padding: 40px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 40px;
+      align-items: center;
+    }
+
+    .audit-trail {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .audit-entry {
+      display: flex;
+      gap: 16px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--navy-border);
+    }
+
+    .audit-entry:last-child { border-bottom: none; }
+
+    .audit-time {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-dim);
+      min-width: 64px;
+      padding-top: 2px;
+    }
+
+    .audit-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      margin-top: 4px;
+      flex-shrink: 0;
+    }
+
+    .audit-text {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 300;
+    }
+
+    .audit-hash {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-dim);
+    }
+
+    /* ─── FILING SECTION ─── */
+    .filing-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: start;
+    }
+
+    .filing-form {
+      background: var(--navy-card);
+      border: 1px solid var(--navy-border);
+      border-radius: 16px;
+      padding: 36px;
+    }
+
+    .form-title {
+      font-family: var(--serif);
+      font-size: 22px;
+      margin-bottom: 6px;
+    }
+
+    .form-subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 28px;
+      font-weight: 300;
+    }
+
+    .form-group {
+      margin-bottom: 20px;
+    }
+
+    .form-label {
+      display: block;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      margin-bottom: 8px;
+    }
+
+    .form-input {
+      width: 100%;
+      background: var(--navy);
+      border: 1px solid var(--navy-border);
+      border-radius: 8px;
+      padding: 12px 14px;
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .form-input:focus {
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(0,201,167,0.1);
+    }
+
+    .form-input::placeholder { color: var(--text-dim); }
+
+    .form-select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%237a8fad' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 36px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .form-submit {
+      width: 100%;
+      padding: 14px;
+      background: var(--teal);
+      color: var(--navy);
+      border: none;
+      border-radius: 8px;
+      font-family: var(--sans);
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-top: 8px;
+    }
+
+    .form-submit:hover {
+      background: #00ddb8;
+      box-shadow: 0 0 24px rgba(0,201,167,0.35);
+    }
+
+    .form-note {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 16px;
+      padding: 12px;
+      background: rgba(0,201,167,0.05);
+      border: 1px solid rgba(0,201,167,0.15);
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--teal);
+    }
+
+    /* ─── CTA ─── */
+    .cta-section {
+      background: var(--navy-mid);
+      border-top: 1px solid var(--navy-border);
+    }
+
+    .cta-inner {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 100px 60px;
+      text-align: center;
+    }
+
+    .cta-inner .section-label { justify-content: center; }
+    .cta-inner .section-label::before { display: none; }
+
+    .cta-inner .section-title {
+      margin-bottom: 20px;
+    }
+
+    .cta-inner .section-subtitle {
+      margin: 0 auto 40px;
+      text-align: center;
+    }
+
+    .cta-actions {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .cta-btn-large {
+      padding: 16px 40px;
+      font-size: 16px;
+      border-radius: 10px;
+    }
+
+    /* ─── FOOTER ─── */
+    footer {
+      position: relative;
+      z-index: 1;
+      background: var(--navy);
+      border-top: 1px solid var(--navy-border);
+      padding: 60px;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 60px;
+      max-width: 1200px;
+      margin: 0 auto 60px;
+    }
+
+    .footer-brand-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      font-weight: 300;
+      line-height: 1.7;
+      margin-top: 14px;
+      max-width: 280px;
+    }
+
+    .footer-col-title {
+      font-family: var(--mono);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-dim);
+      margin-bottom: 16px;
+    }
+
+    .footer-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .footer-links a {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 300;
+      transition: color 0.2s;
+    }
+
+    .footer-links a:hover { color: var(--teal); }
+
+    .footer-bottom {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding-top: 28px;
+      border-top: 1px solid var(--navy-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .footer-copy {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+
+    .footer-badges {
+      display: flex;
+      gap: 12px;
+    }
+
+    .footer-badge {
+      padding: 4px 10px;
+      border: 1px solid var(--navy-border);
+      border-radius: 4px;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-dim);
+    }
+
+    /* ─── HAMBURGER ─── */
+    .hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 4px;
+    }
+
+    .hamburger span {
+      display: block;
+      width: 22px;
+      height: 2px;
+      background: var(--text);
+      transition: all 0.3s;
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 1100px) {
+      .hero-visual { display: none; }
+      nav { padding: 16px 30px; }
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+      .stats-bar { padding: 24px 30px; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+      .stat-item { border-right: none; padding: 0; }
+      .section-inner { padding: 70px 30px; }
+      .features-grid { grid-template-columns: 1fr 1fr; }
+      .how-layout { grid-template-columns: 1fr; gap: 40px; }
+      .security-grid { grid-template-columns: 1fr; }
+      .security-highlight { grid-column: span 1; grid-template-columns: 1fr; }
+      .filing-layout { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr 1fr; gap: 40px; }
+      .hero { padding: 120px 30px 70px; }
+    }
+
+    @media (max-width: 700px) {
+      .features-grid { grid-template-columns: 1fr; }
+      .stats-bar { grid-template-columns: 1fr 1fr; }
+      .dash-metrics { grid-template-columns: 1fr 1fr; }
+      .form-row { grid-template-columns: 1fr; }
+      .footer-grid { grid-template-columns: 1fr; }
+      .footer-bottom { flex-direction: column; gap: 16px; text-align: center; }
+      .hero h1 { font-size: 38px; }
+    }
+
+    /* ─── MOBILE MENU ─── */
+    .mobile-menu {
+      display: none;
+      position: fixed;
+      top: 70px;
+      left: 0; right: 0;
+      background: var(--navy-card);
+      border-bottom: 1px solid var(--navy-border);
+      padding: 20px 30px;
+      flex-direction: column;
+      gap: 16px;
+      z-index: 99;
+    }
+
+    .mobile-menu.open { display: flex; }
+    .mobile-menu a {
+      text-decoration: none;
+      color: var(--text-muted);
+      font-size: 15px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--navy-border);
+    }
+    .mobile-menu a:last-child { border-bottom: none; }
+
+    /* ─── SCROLL REVEAL ─── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ─── TICKER ─── */
+    .ticker-wrap {
+      overflow: hidden;
+      border-bottom: 1px solid var(--navy-border);
+      background: rgba(0,201,167,0.03);
+      padding: 10px 0;
+      position: relative;
+      z-index: 1;
+    }
+
+    .ticker-track {
+      display: flex;
+      gap: 0;
+      animation: ticker 30s linear infinite;
+      width: max-content;
+    }
+
+    .ticker-item {
+      padding: 0 40px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+
+    .ticker-item span { color: var(--teal); }
+    .ticker-sep { color: var(--navy-border); }
+
+    @keyframes ticker {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ─── NAV ─── -->
+<nav>
+  <a class="nav-logo" href="#">
+    <div class="nav-logo-icon">CT</div>
+    <span class="nav-logo-text">Chain<span>Tax</span></span>
+  </a>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#how">How It Works</a></li>
+    <li><a href="#security">Security</a></li>
+    <li><a href="#filing">File Now</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+  <div class="nav-cta" style="display:flex;gap:10px;align-items:center;">
+    <a href="login.html"><button class="btn-ghost" >Log In</button></a>
+    <button class="btn-primary" onclick="document.getElementById('filing').scrollIntoView({behavior:'smooth'})">Get Started</button>
+    <button class="hamburger" onclick="toggleMenu()" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</nav>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#features" onclick="toggleMenu()">Features</a>
+  <a href="#how" onclick="toggleMenu()">How It Works</a>
+  <a href="#security" onclick="toggleMenu()">Security</a>
+  <a href="#filing" onclick="toggleMenu()">File Now</a>
+  <a href="#contact" onclick="toggleMenu()">Contact</a>
+</div>
+
+<!-- ─── TICKER ─── -->
+<div class="ticker-wrap" style="margin-top:70px;">
+  <div class="ticker-track" id="ticker">
+    <div class="ticker-item">Block #4,891,204 <span>✓ Verified</span></div>
+    <div class="ticker-item ticker-sep">|</div>
+    <div class="ticker-item">Last Filing: <span>2 min ago</span></div>
+    <div class="ticker-item ticker-sep">|</div>
+    <div class="ticker-item">Network Status: <span>Operational</span></div>
+    <div class="ticker-item ticker-sep">|</div>
+    <div class="ticker-item">Consensus: <span>99.98% Agreement</span></div>
+    <div class="ticker-item ticker-sep">|</div>
+    <div class="ticker-item">Active Nodes: <span>2,847</span></div>
+    <div class="ticker-item ticker-sep">|</div>
+    <div class="ticker-item">AY 2025-26 Filing Deadline: <span>Jul 31, 2026</span></div>
+    <div class="ticker-item ticker-sep">|</div>
+    <!-- duplicate for loop -->
+    <div class="ticker-item">Block #4,891,204 <span>✓ Verified</span></div>
+    <div class="ticker-item ticker-sep">|</div>
+    <div class="ticker-item">Last Filing: <span>2 min ago</span></div>
+    <div class="ticker-item ticker-sep">|</div>
+    <div class="ticker-item">Network Status: <span>Operational</span></div>
+    <div class="ticker-item ticker-sep">|</div>
+    <div class="ticker-item">Consensus: <span>99.98% Agreement</span></div>
+    <div class="ticker-item ticker-sep">|</div>
+    <div class="ticker-item">Active Nodes: <span>2,847</span></div>
+    <div class="ticker-item ticker-sep">|</div>
+    <div class="ticker-item">AY 2025-26 Filing Deadline: <span>Jul 31, 2026</span></div>
+    <div class="ticker-item ticker-sep">|</div>
+  </div>
+</div>
+
+<!-- ─── HERO ─── -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="hero-glow-2"></div>
+
+  <div class="hero-content">
+    <div class="hero-badge">
+      <div class="hero-badge-dot"></div>
+      Government-Grade Blockchain Infrastructure
+    </div>
+    <h1>Tax Filing.<br><em>Immutable.</em><br>Transparent.</h1>
+    <p>The next-generation blockchain tax system that makes every filing verifiable, every audit traceable, and every transaction permanently recorded on a distributed ledger.</p>
+    <div class="hero-actions">
+      <button class="btn-primary btn-large" onclick="document.getElementById('filing').scrollIntoView({behavior:'smooth'})">File Your Return</button>
+      <button class="btn-ghost btn-large" onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'})">See How It Works</button>
+    </div>
+    <p class="hero-note" style="margin-top:22px;">End-to-end encrypted · Zero-knowledge proofs · ISO 27001 compliant</p>
+  </div>
+
+  <div class="hero-visual">
+    <div class="chain-container">
+      <div class="chain-block">
+        <div class="block-header">
+          <div class="block-id">BLOCK #4,891,202</div>
+          <div class="block-status"><div class="block-status-dot"></div>Confirmed</div>
+        </div>
+        <div class="block-hash">0x3f8a9c...e4b2d1f7</div>
+        <div class="block-data">
+          <div class="block-field">
+            <div class="block-field-label">TIN</div>
+            <div class="block-field-value">XXXX-****-8821</div>
+          </div>
+          <div class="block-field">
+            <div class="block-field-label">Tax Year</div>
+            <div class="block-field-value">2024–25</div>
+          </div>
+          <div class="block-field">
+            <div class="block-field-label">Filed</div>
+            <div class="block-field-value">₹48,200</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chain-connector">
+        <div class="chain-connector-dot"></div>
+      </div>
+
+      <div class="chain-block">
+        <div class="block-header">
+          <div class="block-id">BLOCK #4,891,203</div>
+          <div class="block-status"><div class="block-status-dot"></div>Confirmed</div>
+        </div>
+        <div class="block-hash">0xa12c7e...9f03b8c2</div>
+        <div class="block-data">
+          <div class="block-field">
+            <div class="block-field-label">Type</div>
+            <div class="block-field-value">Audit Log</div>
+          </div>
+          <div class="block-field">
+            <div class="block-field-label">Authority</div>
+            <div class="block-field-value">IRS-Node-7</div>
+          </div>
+          <div class="block-field">
+            <div class="block-field-label">Status</div>
+            <div class="block-field-value" style="color:var(--teal)">Cleared</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="chain-connector">
+        <div class="chain-connector-dot"></div>
+      </div>
+
+      <div class="chain-block" style="border-color: rgba(0,201,167,0.3);">
+        <div class="block-header">
+          <div class="block-id">BLOCK #4,891,204</div>
+          <div class="block-status" style="color:var(--gold)"><div class="block-status-dot" style="background:var(--gold)"></div>Pending…</div>
+        </div>
+        <div class="block-hash">0x___pending_hash___</div>
+        <div class="block-data">
+          <div class="block-field">
+            <div class="block-field-label">TIN</div>
+            <div class="block-field-value">----</div>
+          </div>
+          <div class="block-field">
+            <div class="block-field-label">Tax Year</div>
+            <div class="block-field-value">2025–26</div>
+          </div>
+          <div class="block-field">
+            <div class="block-field-label">Filed</div>
+            <div class="block-field-value">—</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── STATS ─── -->
+<div class="stats-bar">
+  <div class="stat-item">
+    <div class="stat-label">Returns Filed</div>
+    <div class="stat-value"><span id="counterFiled">0</span><span>M+</span></div>
+    <div class="stat-change">↑ 12.4% this quarter</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-label">Audits Resolved</div>
+    <div class="stat-value"><span id="counterAudit">0</span><span>K</span></div>
+    <div class="stat-change">↑ Avg. 3.2 days</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-label">Tax Revenue Secured</div>
+    <div class="stat-value">₹<span id="counterRevenue">0</span><span>Cr</span></div>
+    <div class="stat-change">↑ FY 2025–26</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-label">Blockchain Nodes</div>
+    <div class="stat-value"><span id="counterNodes">0</span></div>
+    <div class="stat-change">↑ 99.98% uptime</div>
+  </div>
+</div>
+
+<!-- ─── FEATURES ─── -->
+<section id="features">
+  <div class="section-inner">
+    <div class="reveal">
+      <div class="section-label">Core Capabilities</div>
+      <h2 class="section-title">Built for accountability.<br>Designed for trust.</h2>
+      <p class="section-subtitle">Every system component is engineered to eliminate fraud, ensure immutability, and create a transparent audit trail accessible to authorized authorities.</p>
+    </div>
+
+    <div class="features-grid reveal" style="transition-delay:0.15s;">
+      <div class="feature-card">
+        <div class="feature-icon">🔗</div>
+        <div class="feature-title">Immutable Ledger</div>
+        <div class="feature-desc">Every tax filing is permanently encoded into a distributed blockchain, making retroactive tampering cryptographically impossible.</div>
+        <div class="feature-tag">SHA-256 Hashing</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔍</div>
+        <div class="feature-title">Real-Time Auditing</div>
+        <div class="feature-desc">Tax authorities can initiate and track audits in real-time, with every step logged as an immutable event on the chain.</div>
+        <div class="feature-tag">Smart Contracts</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🛡️</div>
+        <div class="feature-title">Zero-Knowledge Proofs</div>
+        <div class="feature-desc">Verify tax compliance without exposing sensitive personal or financial data — privacy by mathematical design.</div>
+        <div class="feature-tag">ZK-SNARK Protocol</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">⚡</div>
+        <div class="feature-title">Instant Verification</div>
+        <div class="feature-desc">Blockchain consensus confirms filings within seconds, replacing weeks-long manual verification processes.</div>
+        <div class="feature-tag">Byzantine Fault Tolerant</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🤖</div>
+        <div class="feature-title">Smart Assessments</div>
+        <div class="feature-desc">Automated smart contracts calculate taxes, identify discrepancies, and flag anomalies without manual intervention.</div>
+        <div class="feature-tag">Automated Compliance</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🌐</div>
+        <div class="feature-title">Multi-Jurisdiction</div>
+        <div class="feature-desc">Seamlessly handle filings across state, federal, and international jurisdictions with unified blockchain infrastructure.</div>
+        <div class="feature-tag">Cross-Border Ready</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── HOW IT WORKS ─── -->
+<section id="how" class="security-section">
+  <div class="section-inner">
+    <div class="reveal">
+      <div class="section-label">The Process</div>
+      <h2 class="section-title">From filing to<br><em>final confirmation.</em></h2>
+    </div>
+
+    <div class="how-layout">
+      <div class="steps-list reveal">
+        <div class="step step-active" onclick="setStep(0, this)">
+          <div class="step-num">01</div>
+          <div class="step-content">
+            <div class="step-title">Authenticate with Digital Identity</div>
+            <div class="step-desc">Taxpayers log in using government-issued digital IDs secured by cryptographic keys, ensuring only authorized parties access the system.</div>
+          </div>
+        </div>
+        <div class="step" onclick="setStep(1, this)">
+          <div class="step-num">02</div>
+          <div class="step-content">
+            <div class="step-title">Submit & Encrypt Filing</div>
+            <div class="step-desc">Financial data is encrypted client-side before transmission, hashed using SHA-256, and broadcast to the validator network.</div>
+          </div>
+        </div>
+        <div class="step" onclick="setStep(2, this)">
+          <div class="step-num">03</div>
+          <div class="step-content">
+            <div class="step-title">Network Consensus & Block Creation</div>
+            <div class="step-desc">Validator nodes reach consensus (BFT protocol), the transaction is bundled into a block and permanently added to the chain.</div>
+          </div>
+        </div>
+        <div class="step" onclick="setStep(3, this)">
+          <div class="step-num">04</div>
+          <div class="step-content">
+            <div class="step-title">Smart Contract Assessment</div>
+            <div class="step-desc">Automated smart contracts cross-verify income, deductions, and credits against regulatory rules, generating an instant assessment.</div>
+          </div>
+        </div>
+        <div class="step" onclick="setStep(4, this)">
+          <div class="step-num">05</div>
+          <div class="step-content">
+            <div class="step-title">Audit Trail & Certificate</div>
+            <div class="step-desc">A tamper-proof digital certificate with blockchain hash reference is issued to the taxpayer as final proof of filing.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal" style="transition-delay:0.2s;">
+        <div class="dashboard-preview">
+          <div class="dash-topbar">
+            <div class="dash-dot" style="background:#ff5f57;"></div>
+            <div class="dash-dot" style="background:#ffbd2e;"></div>
+            <div class="dash-dot" style="background:#28c841;"></div>
+            <div class="dash-url">app.chaintax.gov.in/dashboard</div>
+          </div>
+          <div class="dash-body">
+            <div class="dash-header-row">
+              <div class="dash-title-sm">Filing Dashboard</div>
+              <div class="dash-year-badge">AY 2025–26</div>
+            </div>
+            <div class="dash-metrics">
+              <div class="dash-metric">
+                <div class="dash-metric-label">Gross Income</div>
+                <div class="dash-metric-val">₹12.4L</div>
+              </div>
+              <div class="dash-metric">
+                <div class="dash-metric-label">Tax Liability</div>
+                <div class="dash-metric-val gold">₹1.84L</div>
+              </div>
+              <div class="dash-metric">
+                <div class="dash-metric-label">Status</div>
+                <div class="dash-metric-val green">Filed ✓</div>
+              </div>
+            </div>
+            <div style="font-family:var(--mono);font-size:10px;color:var(--text-dim);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.1em;">Recent Transactions</div>
+            <div class="dash-txn-list">
+              <div class="dash-txn">
+                <div class="dash-txn-left">
+                  <div class="txn-icon" style="background:rgba(0,201,167,0.1);">📄</div>
+                  <div>
+                    <div class="txn-id">ITR-2 Filing</div>
+                    <div class="txn-date">Mar 10, 2026</div>
+                  </div>
+                </div>
+                <div class="txn-amount" style="color:var(--teal);">+₹48,200</div>
+              </div>
+              <div class="dash-txn">
+                <div class="dash-txn-left">
+                  <div class="txn-icon" style="background:rgba(240,180,41,0.1);">🔍</div>
+                  <div>
+                    <div class="txn-id">Audit Initiated</div>
+                    <div class="txn-date">Feb 14, 2026</div>
+                  </div>
+                </div>
+                <div class="txn-amount" style="color:var(--gold);">Pending</div>
+              </div>
+              <div class="dash-txn">
+                <div class="dash-txn-left">
+                  <div class="txn-icon" style="background:rgba(76,175,119,0.1);">✅</div>
+                  <div>
+                    <div class="txn-id">Audit Cleared</div>
+                    <div class="txn-date">Jan 28, 2026</div>
+                  </div>
+                </div>
+                <div class="txn-amount" style="color:#4caf77;">Resolved</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── SECURITY ─── -->
+<section id="security">
+  <div class="section-inner">
+    <div class="reveal">
+      <div class="section-label">Security Architecture</div>
+      <h2 class="section-title">Defense-grade security.<br>At every layer.</h2>
+      <p class="section-subtitle">Multi-layered cryptographic protection ensures your data remains private, verifiable, and tamper-proof from submission to storage.</p>
+    </div>
+
+    <div class="security-grid">
+      <div class="security-card reveal">
+        <div class="security-icon">🔐</div>
+        <div>
+          <div class="security-title">End-to-End Encryption</div>
+          <div class="security-desc">AES-256 encryption protects all data in transit and at rest. Only the taxpayer and authorized officials can decrypt records.</div>
+        </div>
+      </div>
+      <div class="security-card reveal" style="transition-delay:0.1s;">
+        <div class="security-icon">🧮</div>
+        <div>
+          <div class="security-title">Cryptographic Hashing</div>
+          <div class="security-desc">SHA-256 and Merkle tree structures make any modification to a filed return immediately detectable across the entire chain.</div>
+        </div>
+      </div>
+      <div class="security-card reveal" style="transition-delay:0.2s;">
+        <div class="security-icon">👁️</div>
+        <div>
+          <div class="security-title">Multi-Factor Verification</div>
+          <div class="security-desc">Taxpayers authenticate with biometric + OTP + hardware token, achieving NIST AAL3 compliance for high-value transactions.</div>
+        </div>
+      </div>
+      <div class="security-card reveal" style="transition-delay:0.3s;">
+        <div class="security-icon">⚖️</div>
+        <div>
+          <div class="security-title">Smart Contract Audits</div>
+          <div class="security-desc">All smart contracts undergo formal verification and third-party security audits before deployment to the production network.</div>
+        </div>
+      </div>
+
+      <div class="security-highlight reveal" style="transition-delay:0.1s;">
+        <div>
+          <h3 style="font-family:var(--serif);font-size:26px;margin-bottom:12px;">Live Audit Trail</h3>
+          <p style="font-size:14px;color:var(--text-muted);font-weight:300;line-height:1.7;margin-bottom:0;">Every action taken on a filing — from submission to assessment to approval — is logged as an immutable event on the blockchain, creating an unbreakable chain of custody.</p>
+          <div style="margin-top:20px;display:flex;gap:20px;flex-wrap:wrap;">
+            <div style="font-family:var(--mono);font-size:12px;color:var(--teal);">✓ Tamper-Proof</div>
+            <div style="font-family:var(--mono);font-size:12px;color:var(--teal);">✓ Court-Admissible</div>
+            <div style="font-family:var(--mono);font-size:12px;color:var(--teal);">✓ Real-Time</div>
+          </div>
+        </div>
+        <div class="audit-trail">
+          <div class="audit-entry">
+            <div class="audit-time">09:14:02</div>
+            <div class="audit-dot" style="background:var(--teal);"></div>
+            <div>
+              <div class="audit-text">Return submitted by TIN-8821</div>
+              <div class="audit-hash">0x3f8a9c...e4b2</div>
+            </div>
+          </div>
+          <div class="audit-entry">
+            <div class="audit-time">09:14:04</div>
+            <div class="audit-dot" style="background:var(--blue-accent);"></div>
+            <div>
+              <div class="audit-text">Network consensus reached (2,847 nodes)</div>
+              <div class="audit-hash">Block #4,891,202 sealed</div>
+            </div>
+          </div>
+          <div class="audit-entry">
+            <div class="audit-time">09:14:05</div>
+            <div class="audit-dot" style="background:var(--gold);"></div>
+            <div>
+              <div class="audit-text">Smart contract assessment triggered</div>
+              <div class="audit-hash">Contract: 0xAB14...f923</div>
+            </div>
+          </div>
+          <div class="audit-entry">
+            <div class="audit-time">09:14:08</div>
+            <div class="audit-dot" style="background:#4caf77;"></div>
+            <div>
+              <div class="audit-text">Assessment passed — Certificate issued</div>
+              <div class="audit-hash">Cert: CHTX-2026-4891202</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FILE A RETURN ─── -->
+<section id="filing" class="security-section">
+  <div class="section-inner">
+    <div class="reveal">
+      <div class="section-label">File Your Return</div>
+      <h2 class="section-title">Start your<br><em>blockchain filing</em> today.</h2>
+    </div>
+
+    <div class="filing-layout" style="margin-top:60px;">
+      <div class="reveal">
+        <div class="filing-form">
+          <div class="form-title">New Tax Return</div>
+          <div class="form-subtitle">Your data is encrypted before leaving your device.</div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">First Name</label>
+              <input class="form-input" type="text" placeholder="Arjun" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Last Name</label>
+              <input class="form-input" type="text" placeholder="Sharma" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Taxpayer Identification Number (TIN/PAN)</label>
+            <input class="form-input" type="text" placeholder="ABCDE1234F" />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label">Assessment Year</label>
+              <select class="form-input form-select">
+                <option>2025–26</option>
+                <option>2024–25</option>
+                <option>2023–24</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Return Type</label>
+              <select class="form-input form-select">
+                <option>ITR-1 (Sahaj)</option>
+                <option>ITR-2</option>
+                <option>ITR-3</option>
+                <option>ITR-4 (Sugam)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Total Annual Income (₹)</label>
+            <input class="form-input" type="number" placeholder="1,200,000" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Email Address</label>
+            <input class="form-input" type="email" placeholder="arjun@example.com" />
+          </div>
+
+          <button class="form-submit" onclick="handleFilingSubmit()">
+            Submit & Record on Blockchain →
+          </button>
+
+          <div class="form-note">
+            🔒 Encrypted with AES-256 · Recorded on block #4,891,205
+          </div>
+        </div>
+      </div>
+
+      <div class="reveal" style="transition-delay:0.2s;">
+        <h3 style="font-family:var(--serif);font-size:28px;margin-bottom:16px;">Why file with ChainTax?</h3>
+        <p style="color:var(--text-muted);font-size:15px;font-weight:300;line-height:1.7;margin-bottom:36px;">Our blockchain infrastructure means your filing is not just stored — it's permanently recorded, instantly verifiable, and impossible to alter or lose.</p>
+
+        <div style="display:flex;flex-direction:column;gap:20px;">
+          <div style="display:flex;gap:16px;align-items:flex-start;">
+            <div style="width:40px;height:40px;background:var(--teal-glow);border:1px solid rgba(0,201,167,0.2);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">⚡</div>
+            <div>
+              <div style="font-weight:500;margin-bottom:4px;">File in under 5 minutes</div>
+              <div style="color:var(--text-muted);font-size:14px;font-weight:300;">Smart auto-fill from linked financial accounts reduces manual entry by 85%.</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:16px;align-items:flex-start;">
+            <div style="width:40px;height:40px;background:var(--teal-glow);border:1px solid rgba(0,201,167,0.2);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">📜</div>
+            <div>
+              <div style="font-weight:500;margin-bottom:4px;">Instant blockchain certificate</div>
+              <div style="color:var(--text-muted);font-size:14px;font-weight:300;">Receive a cryptographically signed filing receipt within seconds of submission.</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:16px;align-items:flex-start;">
+            <div style="width:40px;height:40px;background:var(--teal-glow);border:1px solid rgba(0,201,167,0.2);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">🔎</div>
+            <div>
+              <div style="font-weight:500;margin-bottom:4px;">Real-time audit tracking</div>
+              <div style="color:var(--text-muted);font-size:14px;font-weight:300;">If selected for audit, track every step of the process transparently in your dashboard.</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:16px;align-items:flex-start;">
+            <div style="width:40px;height:40px;background:var(--teal-glow);border:1px solid rgba(0,201,167,0.2);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">🤝</div>
+            <div>
+              <div style="font-weight:500;margin-bottom:4px;">Zero intermediaries</div>
+              <div style="color:var(--text-muted);font-size:14px;font-weight:300;">Direct submission to the government blockchain — no third parties, no delays.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── CTA ─── -->
+<section id="contact" class="cta-section">
+  <div class="cta-inner">
+    <div class="section-label">Get Started Today</div>
+    <h2 class="section-title">The future of tax is<br><em>on the chain.</em></h2>
+    <p class="section-subtitle">Join millions of taxpayers and thousands of government agencies building a more transparent fiscal system.</p>
+    <div class="cta-actions">
+      <button class="btn-primary cta-btn-large" onclick="document.getElementById('filing').scrollIntoView({behavior:'smooth'})">File Your Return</button>
+      <button class="btn-ghost cta-btn-large" onclick="showDemo()">Request Agency Demo</button>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FOOTER ─── -->
+<footer>
+  <div class="footer-grid">
+    <div>
+      <a class="nav-logo" href="#" style="margin-bottom:0;">
+        <div class="nav-logo-icon">CT</div>
+        <span class="nav-logo-text">Chain<span>Tax</span></span>
+      </a>
+      <p class="footer-brand-desc">A government-grade blockchain infrastructure for transparent, immutable, and fraud-proof tax administration.</p>
+    </div>
+    <div>
+      <div class="footer-col-title">Platform</div>
+      <ul class="footer-links">
+        <li><a href="#">File a Return</a></li>
+        <li><a href="#">Audit Tracker</a></li>
+        <li><a href="#">Block Explorer</a></li>
+        <li><a href="#">Refund Status</a></li>
+        <li><a href="#">TDS Verification</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Authorities</div>
+      <ul class="footer-links">
+        <li><a href="#">Revenue Department</a></li>
+        <li><a href="#">Audit Portal</a></li>
+        <li><a href="#">Node Dashboard</a></li>
+        <li><a href="#">Compliance Reports</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Resources</div>
+      <ul class="footer-links">
+        <li><a href="#">Documentation</a></li>
+        <li><a href="#">API Reference</a></li>
+        <li><a href="#">White Paper</a></li>
+        <li><a href="#">Privacy Policy</a></li>
+        <li><a href="#">Help Center</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2026 ChainTax — Ministry of Finance, Government Initiative. All rights reserved.</div>
+    <div class="footer-badges">
+      <div class="footer-badge">ISO 27001</div>
+      <div class="footer-badge">SOC 2 Type II</div>
+      <div class="footer-badge">NIST AAL3</div>
+      <div class="footer-badge">GDPR Compliant</div>
+    </div>
+  </div>
+</footer>
+
+<!-- ─── MODAL ─── -->
+<div id="modal" style="display:none;position:fixed;inset:0;background:rgba(10,14,26,0.85);backdrop-filter:blur(8px);z-index:200;align-items:center;justify-content:center;">
+  <div style="background:var(--navy-card);border:1px solid var(--navy-border);border-radius:16px;padding:40px;max-width:440px;width:90%;position:relative;animation:slideIn 0.3s ease;">
+    <button onclick="closeModal()" style="position:absolute;top:16px;right:16px;background:none;border:none;color:var(--text-muted);font-size:20px;cursor:pointer;line-height:1;">×</button>
+    <div id="modal-content"></div>
+  </div>
+</div>
+
+<script>
+  // ─── COUNTER ANIMATION ───
+  function animateCounter(id, target, decimals = 0, duration = 2000) {
+    const el = document.getElementById(id);
+    const start = performance.now();
+    function update(now) {
+      const t = Math.min((now - start) / duration, 1);
+      const ease = 1 - Math.pow(1 - t, 3);
+      const val = (target * ease).toFixed(decimals);
+      el.textContent = decimals > 0 ? val : Math.round(val);
+      if (t < 1) requestAnimationFrame(update);
+    }
+    requestAnimationFrame(update);
+  }
+
+  let countersStarted = false;
+  function startCounters() {
+    if (countersStarted) return;
+    countersStarted = true;
+    animateCounter('counterFiled', 84.7, 1);
+    animateCounter('counterAudit', 142);
+    animateCounter('counterRevenue', 38420);
+    animateCounter('counterNodes', 2847);
+  }
+
+  // ─── SCROLL REVEAL ───
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        if (!countersStarted) startCounters();
+      }
+    });
+  }, { threshold: 0.12 });
+  reveals.forEach(r => observer.observe(r));
+
+  // Start counters if stats bar already visible
+  setTimeout(() => {
+    const sb = document.querySelector('.stats-bar');
+    if (sb && sb.getBoundingClientRect().top < window.innerHeight) startCounters();
+  }, 500);
+
+  // ─── STEP TOGGLE ───
+  function setStep(idx, el) {
+    document.querySelectorAll('.step').forEach(s => s.classList.remove('step-active'));
+    el.classList.add('step-active');
+  }
+
+  // ─── MOBILE MENU ───
+  function toggleMenu() {
+    document.getElementById('mobileMenu').classList.toggle('open');
+  }
+
+  // ─── FILING SUBMIT ───
+  function handleFilingSubmit() {
+    const hash = '0x' + Array.from({length: 16}, () => Math.floor(Math.random()*16).toString(16)).join('');
+    const block = (4891204 + Math.floor(Math.random()*10)).toLocaleString();
+    showModal(`
+      <div style="text-align:center;">
+        <div style="font-size:48px;margin-bottom:16px;">✅</div>
+        <h3 style="font-family:var(--serif);font-size:24px;margin-bottom:8px;">Filing Submitted!</h3>
+        <p style="color:var(--text-muted);font-size:14px;font-weight:300;margin-bottom:24px;">Your return has been recorded on the blockchain.</p>
+        <div style="background:var(--navy);border:1px solid var(--navy-border);border-radius:8px;padding:16px;text-align:left;margin-bottom:20px;">
+          <div style="font-family:var(--mono);font-size:10px;color:var(--text-dim);margin-bottom:4px;">BLOCKCHAIN HASH</div>
+          <div style="font-family:var(--mono);font-size:12px;color:var(--teal);word-break:break-all;">${hash}</div>
+          <div style="font-family:var(--mono);font-size:10px;color:var(--text-dim);margin-top:10px;margin-bottom:4px;">BLOCK NUMBER</div>
+          <div style="font-family:var(--mono);font-size:14px;color:var(--text);">#${block}</div>
+        </div>
+        <div style="font-family:var(--mono);font-size:11px;color:var(--teal);padding:10px;background:var(--teal-glow);border-radius:6px;">
+          Certificate: CHTX-2026-${block.replace(/,/g,'')}
+        </div>
+      </div>
+    `);
+  }
+
+  // ─── MODAL ───
+  function showModal(content) {
+    document.getElementById('modal-content').innerHTML = content;
+    document.getElementById('modal').style.display = 'flex';
+  }
+
+  function closeModal() {
+    document.getElementById('modal').style.display = 'none';
+  }
+
+  document.getElementById('modal').addEventListener('click', function(e) {
+    if (e.target === this) closeModal();
+  });
+
+  function showLogin() {
+    showModal(`
+      <h3 style="font-family:var(--serif);font-size:24px;margin-bottom:6px;">Sign In</h3>
+      <p style="color:var(--text-muted);font-size:14px;font-weight:300;margin-bottom:24px;">Access your ChainTax account.</p>
+      <div style="margin-bottom:16px;">
+        <label style="display:block;font-family:var(--mono);font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px;">TIN / PAN</label>
+        <input type="text" placeholder="ABCDE1234F" style="width:100%;background:var(--navy);border:1px solid var(--navy-border);border-radius:8px;padding:12px 14px;color:var(--text);font-family:var(--sans);font-size:14px;outline:none;" />
+      </div>
+      <div style="margin-bottom:24px;">
+        <label style="display:block;font-family:var(--mono);font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px;">Password</label>
+        <input type="password" placeholder="••••••••••" style="width:100%;background:var(--navy);border:1px solid var(--navy-border);border-radius:8px;padding:12px 14px;color:var(--text);font-family:var(--sans);font-size:14px;outline:none;" />
+      </div>
+      <button onclick="closeModal()" style="width:100%;padding:14px;background:var(--teal);color:var(--navy);border:none;border-radius:8px;font-family:var(--sans);font-size:15px;font-weight:500;cursor:pointer;">Sign In Securely</button>
+    `);
+  }
+
+  function showDemo() {
+    showModal(`
+      <h3 style="font-family:var(--serif);font-size:24px;margin-bottom:6px;">Request Agency Demo</h3>
+      <p style="color:var(--text-muted);font-size:14px;font-weight:300;margin-bottom:24px;">We'll reach out within 1 business day.</p>
+      <div style="margin-bottom:16px;">
+        <label style="display:block;font-family:var(--mono);font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px;">Agency / Department Name</label>
+        <input type="text" placeholder="Ministry of Finance" style="width:100%;background:var(--navy);border:1px solid var(--navy-border);border-radius:8px;padding:12px 14px;color:var(--text);font-family:var(--sans);font-size:14px;outline:none;" />
+      </div>
+      <div style="margin-bottom:16px;">
+        <label style="display:block;font-family:var(--mono);font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px;">Official Email</label>
+        <input type="email" placeholder="officer@gov.in" style="width:100%;background:var(--navy);border:1px solid var(--navy-border);border-radius:8px;padding:12px 14px;color:var(--text);font-family:var(--sans);font-size:14px;outline:none;" />
+      </div>
+      <button onclick="showModal('<div style=text-align:center><div style=font-size:48px>🎯</div><h3 style=font-family:var(--serif);font-size:22px;margin:12px 0 8px>Request Received!</h3><p style=color:var(--text-muted);font-size:14px;font-weight:300>Our team will contact you within 24 hours.</p></div>')" style="width:100%;padding:14px;background:var(--teal);color:var(--navy);border:none;border-radius:8px;font-family:var(--sans);font-size:15px;font-weight:500;cursor:pointer;">Submit Request</button>
+    `);
+  }
+</script>
+</body>
+</html>

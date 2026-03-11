@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>ChainTax — Secure Login</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=IBM+Plex+Mono:wght@400;500;600&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet"/>
+<style>
+:root{--navy:#060a15;--navy-mid:#0a1020;--navy-card:#0d1628;--navy-border:#182640;--navy-border2:#1f3050;--teal:#00c9a7;--teal-dim:rgba(0,201,167,.10);--gold:#f5c842;--gold-dim:rgba(245,200,66,.10);--red:#ff5370;--red-dim:rgba(255,83,112,.10);--blue:#4f8ef7;--green:#40c97a;--text:#dce6f5;--text-muted:#6a84a2;--text-dim:#2e4460;--mono:'IBM Plex Mono',monospace;--serif:'DM Serif Display',serif;--sans:'DM Sans',sans-serif;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}html,body{height:100%}body{background:var(--navy);color:var(--text);font-family:var(--sans);overflow:hidden}
+.bg{position:fixed;inset:0;z-index:0}.bg-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(0,201,167,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(0,201,167,.04) 1px,transparent 1px);background-size:48px 48px}
+.bg-g1{position:absolute;top:-20%;left:-10%;width:60vw;height:60vw;background:radial-gradient(circle,rgba(0,201,167,.12) 0%,transparent 60%);animation:f1 8s ease-in-out infinite}
+.bg-g2{position:absolute;bottom:-20%;right:-10%;width:50vw;height:50vw;background:radial-gradient(circle,rgba(79,142,247,.10) 0%,transparent 60%);animation:f2 10s ease-in-out infinite}
+@keyframes f1{0%,100%{transform:translate(0,0)}50%{transform:translate(30px,-30px)}}@keyframes f2{0%,100%{transform:translate(0,0)}50%{transform:translate(-20px,20px)}}
+.pts{position:absolute;inset:0;overflow:hidden}.pt{position:absolute;background:var(--teal);border-radius:50%;animation:rise linear infinite;opacity:0}
+@keyframes rise{0%{opacity:0;transform:translateY(0)}20%{opacity:.6}80%{opacity:.3}100%{opacity:0;transform:translateY(-100vh)}}
+.page{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;height:100vh}
+.hero{padding:52px;display:flex;flex-direction:column;justify-content:space-between;border-right:1px solid var(--navy-border)}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}.logo-box{width:36px;height:36px;border-radius:8px;background:var(--teal);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:13px;font-weight:600;color:var(--navy)}.logo-txt{font-family:var(--serif);font-size:20px;color:var(--text)}.logo-txt span{color:var(--teal)}
+.hero-body{flex:1;display:flex;flex-direction:column;justify-content:center;padding:36px 0}
+.badge{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;background:var(--teal-dim);border:1px solid rgba(0,201,167,.2);border-radius:100px;font-family:var(--mono);font-size:11px;color:var(--teal);margin-bottom:22px;width:fit-content}
+.bdot{width:6px;height:6px;border-radius:50%;background:var(--teal);animation:bp 2s infinite}@keyframes bp{0%,100%{opacity:1}50%{opacity:.3}}
+h1{font-family:var(--serif);font-size:clamp(32px,3.2vw,52px);line-height:1.08;margin-bottom:14px}h1 em{font-style:italic;color:var(--teal)}
+.hp{font-size:14px;color:var(--text-muted);font-weight:300;line-height:1.7;max-width:360px;margin-bottom:28px}
+.feats{display:flex;flex-direction:column;gap:9px}.feat{display:flex;align-items:center;gap:9px;font-size:13px;color:var(--text-muted);font-weight:300}.fdot{width:5px;height:5px;border-radius:50%;background:var(--teal);flex-shrink:0}
+.hfoot{font-family:var(--mono);font-size:10px;color:var(--text-dim)}
+.fside{display:flex;align-items:center;justify-content:center;padding:32px;background:rgba(6,10,21,.4);overflow-y:auto}
+.fw{width:100%;max-width:380px}
+.rtabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--navy-card);border:1px solid var(--navy-border);border-radius:11px;padding:4px;margin-bottom:22px}
+.rt{padding:11px;border-radius:8px;border:none;background:transparent;color:var(--text-muted);font-family:var(--sans);font-size:14px;font-weight:500;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:7px}
+.rt.au{background:linear-gradient(135deg,var(--teal-dim),rgba(0,201,167,.03));border:1px solid rgba(0,201,167,.22);color:var(--teal)}
+.rt.aa{background:linear-gradient(135deg,var(--gold-dim),rgba(245,200,66,.03));border:1px solid rgba(245,200,66,.22);color:var(--gold)}
+.ftit{font-family:var(--serif);font-size:23px;margin-bottom:3px}.fsub{font-size:13px;color:var(--text-muted);font-weight:300;margin-bottom:18px}
+.mrow{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text-muted);margin-bottom:16px}
+.mrow button{background:none;border:none;color:var(--teal);font-family:var(--sans);font-size:13px;font-weight:500;cursor:pointer;padding:0}.mrow button:hover{text-decoration:underline}
+.errmsg{background:var(--red-dim);border:1px solid rgba(255,83,112,.2);border-radius:7px;padding:10px 14px;font-size:13px;color:var(--red);margin-bottom:12px;display:none}.errmsg.show{display:block}
+.sucmsg{background:var(--teal-dim);border:1px solid rgba(0,201,167,.2);border-radius:7px;padding:10px 14px;font-size:13px;color:var(--teal);margin-bottom:12px;display:none}.sucmsg.show{display:block}
+.hint{background:rgba(79,142,247,.06);border:1px solid rgba(79,142,247,.15);border-radius:8px;padding:12px 14px;margin-bottom:14px;display:none}
+.htit{font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:.1em;color:var(--blue);margin-bottom:6px}
+.hrow{display:flex;justify-content:space-between;font-size:12px;margin-bottom:3px}.hrow:last-child{margin-bottom:0}.hl{color:var(--text-dim)}.hv{font-family:var(--mono);font-size:11px;color:var(--text-muted)}
+.fg{margin-bottom:14px}.fl{display:block;font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--text-dim);margin-bottom:6px}
+.fw2{position:relative}.fi{width:100%;background:var(--navy);border:1px solid var(--navy-border);border-radius:8px;padding:11px 13px;color:var(--text);font-family:var(--sans);font-size:14px;outline:none;transition:border-color .2s,box-shadow .2s}
+.fi:focus{border-color:var(--teal);box-shadow:0 0 0 3px rgba(0,201,167,.08)}.fi.af:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(245,200,66,.08)}.fi::placeholder{color:var(--text-dim)}
+.fic{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-size:14px;pointer-events:none}.hi{padding-left:36px!important}
+.eyb{position:absolute;right:11px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--text-dim);cursor:pointer;font-size:14px;padding:3px}.eyb:hover{color:var(--text-muted)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.reg{display:none}.reg.s{display:block}.regr{display:none}.regr.s{display:grid}
+.sbtn{width:100%;padding:12px;border-radius:9px;font-family:var(--sans);font-size:14px;font-weight:600;border:none;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:9px;margin-top:2px}
+.sbtn.t{background:linear-gradient(135deg,#00c9a7,#009e84);color:var(--navy)}.sbtn.t:hover{box-shadow:0 0 22px rgba(0,201,167,.4);transform:translateY(-1px)}
+.sbtn.g{background:linear-gradient(135deg,#f5c842,#c89800);color:#0d0800}.sbtn.g:hover{box-shadow:0 0 22px rgba(245,200,66,.4);transform:translateY(-1px)}
+.sbtn:disabled{opacity:.6;cursor:not-allowed;transform:none!important}
+.divl{display:flex;align-items:center;gap:10px;margin:14px 0}.divl::before,.divl::after{content:'';flex:1;height:1px;background:var(--navy-border)}.divl span{font-family:var(--mono);font-size:10px;color:var(--text-dim)}
+.swl{text-align:center;font-size:13px;color:var(--text-muted)}.swl a{color:var(--teal);text-decoration:none;font-weight:500}.swl a:hover{text-decoration:underline}
+.flnk{text-align:right;margin-bottom:12px;margin-top:-2px}.flnk a{font-size:12px;color:var(--text-dim);text-decoration:none}.flnk a:hover{color:var(--text-muted)}
+.spin{width:16px;height:16px;border:2px solid rgba(0,0,0,.2);border-top-color:currentColor;border-radius:50%;animation:sp .6s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+@media(max-width:800px){.page{grid-template-columns:1fr}.hero{display:none}.fside{padding:20px;overflow-y:auto;align-items:flex-start;padding-top:40px}}
+</style>
+</head>
+<body>
+<div class="bg"><div class="bg-grid"></div><div class="bg-g1"></div><div class="bg-g2"></div><div class="pts" id="pts"></div></div>
+<div class="page">
+  <div class="hero">
+    <a class="logo" href="login.html"><div class="logo-box">CT</div><span class="logo-txt">Chain<span>Tax</span></span></a>
+    <div class="hero-body">
+      <div class="badge"><div class="bdot"></div>Government-Grade Blockchain Platform</div>
+      <h1>Tax Filing.<br><em>Immutable.</em><br>Transparent.</h1>
+      <p class="hp">The next-generation blockchain infrastructure for secure, tamper-proof tax filing and real-time audit management across India.</p>
+      <div class="feats">
+        <div class="feat"><div class="fdot"></div>SHA-256 encrypted submissions on distributed ledger</div>
+        <div class="feat"><div class="fdot"></div>Zero-knowledge proofs preserve taxpayer privacy</div>
+        <div class="feat"><div class="fdot"></div>Real-time audit tracking with immutable trail</div>
+        <div class="feat"><div class="fdot"></div>Smart contract automated tax assessment</div>
+        <div class="feat"><div class="fdot"></div>ISO 27001 &middot; SOC 2 Type II &middot; NIST AAL3 compliant</div>
+      </div>
+    </div>
+    <div class="hfoot">&copy; 2026 ChainTax &mdash; Ministry of Finance &nbsp;&middot;&nbsp; Block #4,891,204 &nbsp;&middot;&nbsp; 2,847 Nodes</div>
+  </div>
+
+  <div class="fside">
+    <div class="fw">
+      <div style="margin-bottom:15px;">
+      <a href="blockchain-tax-system.html" style="
+      text-decoration:none;
+      color:#00c9a7;
+      font-family:'DM Sans',sans-serif;
+      font-size:14px;">
+      ← Back to Home
+      </a>
+    </div>
+
+      <div class="rtabs">
+        <button class="rt au" id="tu" onclick="setRole('user')">&#128100; Taxpayer</button>
+        <button class="rt" id="ta" onclick="setRole('admin')">&#128737; Admin</button>
+      </div>
+      <div class="ftit" id="ftit">Welcome back</div>
+      <div class="fsub" id="fsub">Sign in to your taxpayer account</div>
+      <div class="mrow" id="mrow">No account? <button onclick="setMode('reg')">Register free &rarr;</button></div>
+      <div class="errmsg" id="err"></div>
+      <div class="sucmsg" id="suc"></div>
+      <div class="hint" id="hint">
+        <div class="htit">Demo Admin Credentials</div>
+        <div class="hrow"><span class="hl">Email</span><span class="hv">admin@chaintax.gov</span></div>
+        <div class="hrow"><span class="hl">Password</span><span class="hv">Admin@2026</span></div>
+      </div>
+      <form onsubmit="doSub(event)">
+        <div class="g2 regr" id="nrow">
+          <div class="fg" style="margin-bottom:0"><label class="fl">First Name</label><div class="fw2"><span class="fic">&#128100;</span><input class="fi hi" id="rf" type="text" placeholder="Arjun"/></div></div>
+          <div class="fg" style="margin-bottom:0"><label class="fl">Last Name</label><input class="fi" id="rl" type="text" placeholder="Sharma"/></div>
+        </div>
+        <div class="reg" id="nsp" style="height:14px"></div>
+        <div class="fg reg" id="pr"><label class="fl">PAN / TIN</label><div class="fw2"><span class="fic">&#128219;</span><input class="fi hi" id="rp" type="text" placeholder="ABCDE1234F" maxlength="10"/></div></div>
+        <div class="fg"><label class="fl">Email Address</label><div class="fw2"><span class="fic">&#9993;&#65039;</span><input class="fi hi" id="em" type="email" placeholder="name@example.com" required/></div></div>
+        <div class="fg reg" id="mr"><label class="fl">Mobile Number</label><div class="fw2"><span class="fic">&#128241;</span><input class="fi hi" id="rm" type="tel" placeholder="+91 98765 43210"/></div></div>
+        <div class="fg"><label class="fl">Password</label><div class="fw2"><span class="fic">&#128274;</span><input class="fi hi" id="pw" type="password" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;" required style="padding-right:38px"/><button type="button" class="eyb" onclick="tEye('pw',this)">&#128065;</button></div></div>
+        <div class="fg reg" id="cr"><label class="fl">Confirm Password</label><div class="fw2"><span class="fic">&#128274;</span><input class="fi hi" id="cp" type="password" placeholder="&bull;&bull;&bull;&bull;&bull;&bull;&bull;&bull;" style="padding-right:38px"/><button type="button" class="eyb" onclick="tEye('cp',this)">&#128065;</button></div></div>
+        <div class="flnk" id="fw3"><a href="#" onclick="doForgot();return false">Forgot password?</a></div>
+        <button type="submit" class="sbtn t" id="sb"><span id="sl">Sign In</span></button>
+      </form>
+      <div class="divl"><span>OR</span></div>
+      <div class="swl" id="swl">New to ChainTax? <a href="#" onclick="setMode('reg');return false">Create account &rarr;</a></div>
+    </div>
+    
+  </div>
+</div>
+<script>
+const A={UK:'ct_users',SK:'ct_session',u(){try{return JSON.parse(localStorage.getItem(this.UK)||'[]')}catch{return[]}},sv(u){localStorage.setItem(this.UK,JSON.stringify(u))},reg(d){const u=this.u();if(u.find(x=>x.email===d.email))return{ok:false,msg:'Email already registered.'};const nu={...d,id:'USR-'+Date.now(),role:'user',createdAt:new Date().toISOString()};u.push(nu);this.sv(u);return{ok:true,user:nu}},login(e,p,r){if(r==='admin'){if(e==='admin@chaintax.gov'&&p==='Admin@2026'){const a={id:'ADM-001',email:e,role:'admin',name:'ChainTax Administrator',createdAt:'2024-01-01'};localStorage.setItem(this.SK,JSON.stringify(a));return{ok:true,user:a}}return{ok:false,msg:'Invalid admin credentials.'}}const u=this.u().find(x=>x.email===e&&x.password===p);if(!u)return{ok:false,msg:'Invalid email or password.'};localStorage.setItem(this.SK,JSON.stringify(u));return{ok:true,user:u}},sess(){try{return JSON.parse(localStorage.getItem(this.SK))}catch{return null}}};
+const s=A.sess();if(s){location.href=s.role==='admin'?'admin.html':'new-tax-return.html'}
+(()=>{const c=document.getElementById('pts');for(let i=0;i<28;i++){const p=document.createElement('div');p.className='pt';p.style.cssText=`left:${Math.random()*100}%;bottom:${-5+Math.random()*15}%;animation-duration:${5+Math.random()*8}s;animation-delay:${Math.random()*7}s;width:${1+Math.random()*2}px;height:${1+Math.random()*2}px`;c.appendChild(p)}})();
+let role='user',mode='login';
+function setRole(r){role=r;document.getElementById('tu').className='rt'+(r==='user'?' au':'');document.getElementById('ta').className='rt'+(r==='admin'?' aa':'');document.getElementById('hint').style.display=r==='admin'?'block':'none';if(r==='admin'){setMode('login');document.getElementById('mrow').style.display='none';document.getElementById('swl').style.display='none'}else{document.getElementById('mrow').style.display='flex';document.getElementById('swl').style.display='block'}document.querySelectorAll('.fi').forEach(i=>i.classList.toggle('af',r==='admin'));document.getElementById('sb').className='sbtn '+(r==='admin'?'g':'t');upUI();clr();}
+function setMode(m){mode=m;document.querySelectorAll('.reg').forEach(el=>el.classList.toggle('s',m==='reg'));document.querySelectorAll('.regr').forEach(el=>el.classList.toggle('s',m==='reg'));document.getElementById('fw3').style.display=m==='login'?'block':'none';document.getElementById('mrow').innerHTML=m==='login'?`No account? <button onclick="setMode('reg')">Register free &rarr;</button>`:`Already registered? <button onclick="setMode('login')">Sign in &rarr;</button>`;document.getElementById('swl').innerHTML=m==='login'?`New to ChainTax? <a href="#" onclick="setMode('reg');return false">Create account &rarr;</a>`:`Have an account? <a href="#" onclick="setMode('login');return false">Sign in &rarr;</a>`;upUI();clr();}
+function upUI(){const iA=role==='admin',iR=mode==='reg'&&role==='user';document.getElementById('ftit').textContent=iA?'Admin Sign In':iR?'Create Account':'Welcome back';document.getElementById('fsub').textContent=iA?'Restricted to authorized personnel only':iR?'Register your taxpayer account':'Sign in to access your dashboard';document.getElementById('sl').textContent=iR?'Create Account':iA?'Admin Sign In':'Sign In';}
+function tEye(id,btn){const i=document.getElementById(id);i.type=i.type==='password'?'text':'password';btn.textContent=i.type==='password'?'\u{1F441}':'\u{1F648}';}
+function doSub(e){
+e.preventDefault();
+clr();
+
+const btn=document.getElementById('sb');
+btn.innerHTML='<div class="spin"></div>';
+btn.disabled=true;
+
+const em=document.getElementById('em').value.trim();
+const pw=document.getElementById('pw').value;
+
+setTimeout(()=>{
+btn.disabled=false;
+btn.innerHTML='<span id="sl">Sign In</span>';
+upUI();
+
+if(mode==='reg'){
+doReg(em,pw)
+}else{
+doLogin(em,pw)
+}
+
+},800);
+}
+function doReg(em,pw){const f=document.getElementById('rf').value.trim();const l=document.getElementById('rl').value.trim();const p=document.getElementById('rp').value.trim().toUpperCase();const m=document.getElementById('rm').value.trim();const c=document.getElementById('cp').value;if(!f||!l)return showErr('Please enter your full name.');if(pw.length<8)return showErr('Password must be at least 8 characters.');if(pw!==c)return showErr('Passwords do not match.');const res=A.reg({email:em,password:pw,firstName:f,lastName:l,pan:p,mobile:m});if(!res.ok)return showErr(res.msg);showSuc('Account created! Redirecting...');setTimeout(()=>location.href='new-tax-return.html',1000);}
+function doLogin(em,pw){
+const res=A.login(em,pw,role);
+if(!res.ok)return showErr(res.msg);
+showSuc('Login successful! Redirecting...');
+setTimeout(()=>{
+if(res.user.role==='admin'){
+location.href='admin.html';
+}else{
+location.href='new-tax-return.html';
+}
+},1000);
+}
+function showErr(m){document.getElementById('err').textContent=m;document.getElementById('err').classList.add('show');upUI();}
+function showSuc(m){document.getElementById('suc').textContent=m;document.getElementById('suc').classList.add('show');}
+function clr(){document.getElementById('err').classList.remove('show');document.getElementById('suc').classList.remove('show');}
+function doForgot(){showSuc('Password reset: Call helpline 1800-103-0025 or visit your tax office.');}
+</script>
+</body>
+</html>
